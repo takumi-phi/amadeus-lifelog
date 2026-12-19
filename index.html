@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Life Log">
+<meta name="theme-color" content="#000000">
+<title>Amadeus Life Log | 生活の記憶</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="splash" class="splash" hidden aria-hidden="true">
+  <div class="splash-inner">
+    <svg class="mark" viewBox="0 0 240 80" aria-hidden="true">
+      <path class="ln alt" pathLength="1" d="M4 8 H40 L96 40" />
+      <path class="ln alt" pathLength="1" d="M4 72 H40 L96 40" />
+      <path class="ln main" pathLength="1" d="M4 40 H96" />
+      <path class="ln out" pathLength="1" d="M96 40 H236" />
+      <circle class="node" cx="96" cy="40" r="3.2" />
+      <rect class="corner" x="170" y="36" width="8" height="8" />
+      <path class="corner" d="M120 22 V16 H128 M228 22 V16 H220 M120 58 V64 H128 M228 58 V64 H220" />
+    </svg>
+    <div class="logo">AMADEUS</div>
+    <div class="sub">LIFE LOG SYSTEM</div>
+  </div>
+</div>
+
+<header class="bar">
+  <a href="#" class="brand" id="home" aria-label="メインメニューへ">AMADEUS<small>LOG</small></a>
+  <span class="status" id="status" role="status" aria-live="polite"></span>
+  <a href="#settings" class="gear" id="settingsLink" aria-label="設定">SETTINGS</a>
+</header>
+<div id="alert" class="alert" role="alert" hidden></div>
+
+<main>
+  <section id="menu" class="screen" data-screen="menu">
+    <p class="today" id="today"></p>
+    <a href="#capture" class="running" id="menuRunning" hidden></a>
+    <p class="lead" id="lead">SELECT A BRANCH</p>
+    <nav class="branches" id="branches" aria-label="メインメニュー">
+      <button class="branch" data-to="capture"><b>CAPTURE</b><span>一行メモ・活動タイマー</span></button>
+      <button class="branch" data-to="timeline"><b>TIMELINE</b><span>日々のカード</span></button>
+      <button class="branch" data-to="recall"><b>RECALL</b><span>検索・1年前の今日</span></button>
+      <button class="branch" data-to="digest"><b>DIGEST</b><span>週次まとめ・書き出し</span></button>
+    </nav>
+  </section>
+
+  <section class="screen" data-screen="capture" hidden>
+    <h1>CAPTURE</h1>
+    <div class="row memo-add">
+      <input id="memoNew" placeholder="いま思ったこと・したことを一行で" aria-label="一行メモ" enterkeyhint="done">
+      <button id="memoAdd" class="primary">SAVE</button>
+    </div>
+    <h2>TEMPO</h2>
+    <p class="muted small">押すと計測を始める。別の活動を押すと前の計測は終わり、同じ活動をもう一度押すと止まる。押さない日があってもよい。</p>
+    <div class="clock" id="clock" aria-live="off"></div>
+    <div class="acts" id="acts" role="group" aria-label="活動"></div>
+    <div class="row act-add">
+      <input id="actNew" placeholder="活動を足す" aria-label="新しい活動の名前">
+      <button id="actAdd">追加</button>
+    </div>
+    <h2>今日の記録</h2>
+    <ul class="list log" id="todayLog"></ul>
+    <p class="actions tight"><a href="#span/new" class="btnlink">押し忘れを手で足す</a></p>
+  </section>
+
+  <section class="screen" data-screen="span" hidden>
+    <p><a href="#capture">← CAPTURE</a></p>
+    <h1 id="spanHead">記録を直す</h1>
+    <label for="spanAct">活動</label>
+    <select id="spanAct"></select>
+    <label for="spanStart">開始（日本時間）</label>
+    <input id="spanStart" type="datetime-local">
+    <label for="spanEnd">終了（日本時間）</label>
+    <input id="spanEnd" type="datetime-local">
+    <p class="muted small" id="spanNote"></p>
+    <p class="error" id="spanErr" role="alert" hidden></p>
+    <p class="actions"><button id="spanSave" class="primary">保存</button><button id="spanDelete" class="danger">この記録を削除</button></p>
+  </section>
+
+  <section class="screen" data-screen="timeline" hidden>
+    <h1>TIMELINE</h1>
+    <p class="muted small" id="tlNote"></p>
+    <div id="days"></div>
+    <p class="actions"><button id="tlMore">さらに前へ</button></p>
+  </section>
+
+  <section class="screen" data-screen="recall" hidden>
+    <h1>RECALL</h1>
+    <div class="search" role="search">
+      <input type="search" id="q" placeholder="SEARCH" aria-label="一言メモ・日次カード・活動名を探す" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div id="results" class="results" aria-live="polite"></div>
+    <div id="ago"></div>
+  </section>
+
+  <section class="screen" data-screen="digest" hidden>
+    <h1>DIGEST</h1>
+    <div class="row weeknav">
+      <button id="wkPrev" aria-label="前の週">←</button>
+      <span id="wkLabel" class="wk"></span>
+      <button id="wkNext" aria-label="次の週">→</button>
+    </div>
+    <h2>活動の合計（暦日）</h2>
+    <table class="totals" id="wkTotals"></table>
+    <p class="muted small" id="wkInfo"></p>
+    <p class="actions"><button id="wkCopy" class="primary">週次まとめの下書きをコピー</button><button id="wkCSV">この週のCSV</button></p>
+    <p class="muted small">下書きをClaudeとの会話に貼って「週次まとめ」と言えば、NotionのLife Logに週次カードを作れる。</p>
+    <textarea id="wkText" rows="8" readonly hidden aria-label="週次まとめの下書き"></textarea>
+
+    <h2>EXPORT</h2>
+    <p id="backupState" class="muted"></p>
+    <p class="actions"><button id="json" class="primary">JSONバックアップ</button><button id="csvAll">全期間のCSV</button></p>
+    <label for="restoreFile">JSONから復元</label>
+    <input type="file" id="restoreFile" accept="application/json,.json">
+    <div id="restorePlan" class="plan" hidden>
+      <p id="restoreMsg"></p>
+      <p class="actions"><button id="restoreGo" class="primary">取り込む</button><button id="restoreCancel">やめる</button></p>
+    </div>
+
+    <h2>NOTION のカードを取り込む</h2>
+    <p class="muted small">Claudeに「Life Logのカードをアプリ用のJSONで」と頼み、出てきたJSONをここに貼る。同じ日のカードは新しい方に置き換わる。</p>
+    <textarea id="cardsText" rows="4" aria-label="日次カードのJSON" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <p class="actions"><button id="cardsGo">取り込む</button></p>
+    <p class="muted small" id="cardsMsg" role="status"></p>
+  </section>
+
+  <section class="screen" data-screen="settings" hidden>
+    <h1>SETTINGS</h1>
+    <label for="dayStart">生活日の区切り</label>
+    <select id="dayStart"></select>
+    <p class="muted small">この時刻より前の記録は前の日に入れる（25時に寝るなら4時）。TIMELINE と一言メモの日付に使う。週の合計とCSVは暦日（0時区切り）のまま。</p>
+    <h2>活動</h2>
+    <ul class="list acts-edit" id="actsEdit"></ul>
+    <h2>保存</h2>
+    <dl class="kv">
+      <dt>保存場所</dt><dd id="setStorage"></dd>
+      <dt>永続化</dt><dd id="setPersist"></dd>
+      <dt>演出</dt><dd id="setMotion"></dd>
+    </dl>
+    <p class="muted small">記録はこの端末のブラウザの中だけに置き、外へは送らない。iPhoneでは「ホーム画面に追加」して使い、週に一度 DIGEST からJSONバックアップを出しておく。</p>
+  </section>
+</main>
+</body>
+</html>

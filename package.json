@@ -1,0 +1,12 @@
+{
+  "name": "amadeus-lifelog",
+  "private": true,
+  "description": "Amadeus Life Log｜生活の記憶。ビルドなしで動く。このファイルは試験用の依存だけを記す。",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node tests/all.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
