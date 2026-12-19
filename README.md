@@ -32,7 +32,7 @@ DIGEST の欄に次の形の JSON を貼る（Claude に「Life Log DB の直近
 `活動,開始日時(JST),終了日時(JST),秒数`。日本時間0時をまたぐ区間は日ごとに分ける。UTF-8（BOM付き）・CRLF。
 
 ## JSON バックアップ
-`{app: "amadeus-lifelog", schema: 1, exported, meta, stores: {memos, activities, spans, cards}, deleted}`。
+`{app: "amadeus-lifelog", schema: 1, exported, data: {memos, activities, spans, cards}, deleted: {ストア名: [{id, deleted}]}}`。
 - memos `{id, created, updated, at, text}`
 - activities `{id, created, updated, name, order, hidden}`
 - spans `{id, created, updated, activityId, name, start, end}`（end が空なら計測中。name は計測したときの活動名）
