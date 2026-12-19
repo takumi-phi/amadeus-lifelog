@@ -17,7 +17,7 @@
 2. 週に1回、DIGEST の「JSONバックアップ」でファイルに保存する（7日空くと警告が出る）。
 3. 繰り返しの用事の通知は iPhone のリマインダーで（このアプリは通知を出さない。K-04）。
 
-データはこの端末のブラウザ内（IndexedDB）だけにある。外へは送らない。Tempo（ChatGPT Sites）とは保存場所が別（K-01）なので、移すときは CSV を使う。
+一度開けば、電波のない所でもホーム画面から開いて記録できる（sw.js）。データはこの端末のブラウザ内（IndexedDB）だけにある。外へは送らない。Tempo（ChatGPT Sites）とは保存場所が別（K-01）なので、移すときは CSV を使う。
 
 ## Notion の日次カードの取り込み
 DIGEST の欄に次の形の JSON を貼る（Claude に「Life Log DB の直近カードを取り込み用JSONで」と頼むと作れる）。同じものを何度入れても増えない。
@@ -47,4 +47,4 @@ DIGEST の欄に次の形の JSON を貼る（Claude に「Life Log DB の直近
 npm install
 npm test        # tests/all.js（Playwright + Chromium）
 ```
-ビルドなし。`index.html` を静的に配信するだけで動く。
+ビルドなし。`index.html` を静的に配信するだけで動く。JSファイルを足したら `sw.js` の `FILES` にも足し、`CACHE` の番号を上げる（試験が確かめる）。

@@ -161,6 +161,20 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p3.waitForSelector('#splash', {state: 'hidden', timeout: 4000}); ok(true, '起動演出は自動で消える');
   await p3.reload(); await p3.waitForTimeout(100); ok(!(await p3.locator('#splash').isVisible()), '同じ起動中は2回目を出さない');
 
+  // 電波のない所でも開ける（sw.js）。写しの対象にアプリのファイルがすべて入っている
+  const files = fs.readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
+  const need = fs.readdirSync(require('path').join(__dirname, '..', 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f);
+  ok(need.every(f => files.includes("'" + f + "'")), 'sw.js がすべてのJSを写す');
+  const c4 = await b.newContext(); await noSplash(c4); const p4 = await c4.newPage(); watch(p4, origin, errs, dialogs);
+  await p4.goto(url); await p4.waitForSelector('#branches .branch');
+  await p4.evaluate(() => navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 300))));
+  await c4.setOffline(true);
+  await p4.reload(); await p4.waitForSelector('#branches .branch', {timeout: 5000}).catch(() => {});
+  ok(await p4.locator('#branches .branch').count() === 4, '通信できなくてもホーム画面から開ける');
+  await p4.evaluate(() => { location.hash = '#capture'; }); await p4.waitForSelector('#acts .act', {timeout: 5000}).catch(() => {});
+  ok(await p4.locator('#acts .act').count() === 8, '通信できなくても記録できる');
+  await c4.setOffline(false);
+
   ok(errs.length === 0, '例外・CSP違反・外部通信なし' + (errs.length ? '：' + errs.join(' / ') : ''));
   await b.close(); server.close(); finish();
 })().catch(e => { console.log('FAIL 例外 ' + e.stack); process.exit(1); });

@@ -485,4 +485,6 @@ const ds = await store.getMeta('dayStart');
 if (Number.isInteger(ds) && ds >= 0 && ds <= 6) dayStart = ds;
 status(store.storageOK ? '端末内保存が利用できます' : '端末内保存を確認できません。一時保存のみです', !store.storageOK);
 await Promise.all([splash(), route()]);
+// 電波のない所でも開けるように（sw.js）。使えないブラウザでは何もしない
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 tick();
