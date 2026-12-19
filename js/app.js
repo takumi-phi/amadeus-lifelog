@@ -3,7 +3,7 @@ import * as backup from './backup.js';
 import {DEFAULT_ACTIVITIES, uid, now} from './schema.js';
 import {SPLASH, BRANCH, DAY_START, TIMELINE_DAYS} from './config.js';
 import {lifeDay, jstDate, jstTime, jstLocal, fromLocal, addDays, mondayOf, dayLabel, md, totalsByDay, sumRange,
-  fmtDur, fmtClock, overlaps, toCSV, recall, terms, split, digestMarkdown} from './life.js';
+  fmtDur, fmtClock, overlaps, toCSV, recall, terms, split, digestMarkdown, parseTempoCSV} from './life.js';
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -382,6 +382,32 @@ $('cardsGo').onclick = async () => {
     if (r.added || r.updated) $('cardsText').value = '';
     await renderDigest();
   } catch (e) { $('cardsMsg').textContent = '取り込めません：' + e.message; }
+};
+
+// Tempo の CSV（K-01：保存先が別なので CSV で移す）。IDは活動名と開始時刻から作るので、同じCSVを何度読んでも増えない
+$('tempoFile').onchange = async () => {
+  const f = $('tempoFile').files[0];
+  if (!f) return;
+  try {
+    const {spans, bad, skipped} = parseTempoCSV(await f.text());
+    const have = await store.getAll('spans'), ids = new Set(have.map(s => s.id));
+    let acts = await activities();
+    const add = [], newActs = [];
+    let same = 0, clash = 0;
+    for (const sp of spans) {
+      const id = 'tempo:' + sp.start + ':' + sp.name;
+      if (ids.has(id)) { same++; continue; }
+      if ([...have, ...add].some(x => overlaps(sp, x, nowMs()))) { clash++; continue; }
+      let a = acts.find(x => x.name === sp.name);
+      if (!a) { a = {id: uid(), name: sp.name, order: acts.length ? Math.max(...acts.map(x => x.order)) + 1 : 0, hidden: false}; acts = [...acts, a]; newActs.push(a); }
+      add.push({id, activityId: a.id, ...sp});
+    }
+    if (newActs.length) await store.putMany('activities', newActs.map(a => ({...a, created: now(), updated: now()})));
+    if (add.length) { const t = now(); await store.putMany('spans', add.map(x => ({...x, created: t, updated: t}))); await backup.markChanged(); }
+    $('tempoMsg').textContent = '取り込み ' + add.length + '件・取り込み済み ' + same + '件' + (clash ? '・重なるため見送り ' + clash + '件' : '') + (skipped ? '・睡眠 ' + skipped + '件は取り込まない' : '') + (bad ? '・読めない行 ' + bad + '件' : '') + (newActs.length ? '。活動「' + newActs.map(a => a.name).join('」「') + '」を足した' : '') + '。';
+    await renderDigest();
+  } catch (e) { $('tempoMsg').textContent = '読み込めません：' + e.message; }
+  $('tempoFile').value = '';
 };
 
 // ---- 設定 ---------------------------------------------------------------

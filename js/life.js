@@ -126,3 +126,44 @@ export function digestMarkdown({from, to, totals, memos, cards, h = 4}) {
   if (cs.length) for (const c of cs) L.push('- ' + dayLabel(c.day) + ' ' + (c.title || '') + (c.energy ? '（余力：' + c.energy + '）' : '')); else L.push('- 取り込みなし');
   return L.join('\n') + '\n';
 }
+
+// ---- Tempo の CSV を読む（紅莉栖班 Tempo から移すとき。K-01） -----------------
+// 列：活動,開始日時(JST),終了日時(JST),秒数。0時で分かれた行（同じ活動で終了＝次の開始）は1つの区間に戻す。
+// 健康の計測値は扱わない方針なので、活動名が「睡眠」の行は取り込まない（skipped に数える）。
+// 返り値：{spans: [{name, start, end}]（ISO）, bad, skipped}
+const SKIP = new Set(['睡眠']);
+function csvRows(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  text = String(text).replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const fromJst = s => { const m = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(s).trim()); if (!m) return NaN; const p = n => String(n).padStart(2, '0'); return Date.parse(m[1] + '-' + p(m[2]) + '-' + p(m[3]) + 'T' + p(m[4]) + ':' + m[5] + ':' + (m[6] || '00') + '+09:00'); };
+export function parseTempoCSV(text) {
+  const rows = csvRows(text);
+  if (!rows.length || rows[0][0].trim() !== '活動' || !/開始/.test(rows[0][1] || '')) throw Error('TempoのCSVではありません（1行目が「活動,開始日時(JST),終了日時(JST),秒数」）');
+  let bad = 0, skipped = 0;
+  const raw = [];
+  for (const r of rows.slice(1)) {
+    const name = (r[0] || '').trim(), s = fromJst(r[1]), e = fromJst(r[2]);
+    if (!name || !(e > s)) { bad++; continue; }
+    if (SKIP.has(name)) { skipped++; continue; }
+    raw.push({name, s, e});
+  }
+  raw.sort((a, b) => a.s - b.s);
+  const out = [];
+  for (const x of raw) {
+    const last = out[out.length - 1];
+    if (last && last.name === x.name && last.e === x.s && jstTime(x.s) === '00:00') last.e = x.e;   // 0時の分割を戻す
+    else out.push({...x});
+  }
+  return {spans: out.map(x => ({name: x.name, start: new Date(x.s).toISOString(), end: new Date(x.e).toISOString()})), bad, skipped};
+}

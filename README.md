@@ -9,7 +9,7 @@
 | CAPTURE | 一行メモ／TEMPO（活動タイマー）／今日の記録／押し忘れの手入力 |
 | TIMELINE | 生活日ごとのカード（メモ・活動の合計・Notion の日次カード） |
 | RECALL | 検索、1年前の今日・1か月前・1週間前 |
-| DIGEST | 週の合計、週次まとめの下書き、CSV、JSONバックアップと復元、Notion カードの取り込み |
+| DIGEST | 週の合計、週次まとめの下書き、CSV、JSONバックアップと復元、Notion カードと Tempo の CSV の取り込み |
 | SETTINGS | 生活日の区切り（既定4時）、活動の名前・非表示 |
 
 ## 使い方（iPhone）
@@ -30,6 +30,8 @@ DIGEST の欄に次の形の JSON を貼る（Claude に「Life Log DB の直近
 
 ## CSV（Tempo と同じ形式）
 `活動,開始日時(JST),終了日時(JST),秒数`。日本時間0時をまたぐ区間は日ごとに分ける。UTF-8（BOM付き）・CRLF。
+
+同じ形式の CSV（紅莉栖班 Tempo の書き出し）を DIGEST から取り込める。分かれた行は1区間に戻し、ID は開始時刻と活動名から作るので二重にならない。重なる区間と「睡眠」の行は取り込まない。
 
 ## JSON バックアップ
 `{app: "amadeus-lifelog", schema: 1, exported, data: {memos, activities, spans, cards}, deleted: {ストア名: [{id, deleted}]}}`。

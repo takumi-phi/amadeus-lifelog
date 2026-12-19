@@ -121,6 +121,18 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p.waitForTimeout(200);
   ok(!(await p.locator('#alert').isVisible()), 'バックアップ後は警告が消える');
 
+  // Tempo の CSV（同じものを2回読んでも増えない・重なりは見送り・睡眠は入れない）
+  const tp = require('path').join(require('os').tmpdir(), 'tempo-' + Date.now() + '.csv');
+  const jst = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+  const t0 = Date.now() - 10 * 864e5;
+  fs.writeFileSync(tp, '\uFEFF活動,開始日時(JST),終了日時(JST),秒数\r\n散歩,' + jst(t0) + ',' + jst(t0 + 1800e3) + ',1800\r\n睡眠,' + jst(t0 + 7200e3) + ',' + jst(t0 + 9000e3) + ',1800\r\n');
+  await p.setInputFiles('#tempoFile', tp); await p.waitForFunction(() => document.getElementById('tempoMsg').textContent.includes('取り込み 1件'));
+  ok((await p.textContent('#tempoMsg')).includes('睡眠 1件は取り込まない') && (await p.textContent('#tempoMsg')).includes('「散歩」を足した'), 'Tempo CSVを取り込み、新しい活動を足す');
+  await p.evaluate(() => { document.getElementById('tempoMsg').textContent = ''; });
+  await p.setInputFiles('#tempoFile', tp); await p.waitForFunction(() => document.getElementById('tempoMsg').textContent.includes('取り込み済み 1件'));
+  ok((await p.textContent('#tempoMsg')).startsWith('取り込み 0件'), '同じCSVを2回読んでも増えない');
+  fs.unlinkSync(tp);
+
   // 別の端末（新しい環境）へ復元
   const c2 = await b.newContext(); await noSplash(c2);
   const p2 = await c2.newPage(); watch(p2, origin, errs, dialogs);
@@ -141,11 +153,11 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p.reload(); await p.waitForSelector('#actsEdit li');
   ok(await p.inputValue('#dayStart') === '0', '区切り時刻を保存');
   await go('#capture');
-  ok(await act('研究（論文）').count() === 1 && await p.locator('#acts .act').count() === 7, '名前の変更と隠すが効く');
+  ok(await act('研究（論文）').count() === 1 && await p.locator('#acts .act').count() === 8, '名前の変更と隠すが効く');
 
   // 起動演出
   const c3 = await b.newContext(); const p3 = await c3.newPage(); watch(p3, origin, errs, dialogs);
-  await p3.goto(url); ok(await p3.locator('#splash').isVisible(), '起動演出が出る');
+  await p3.goto(url); ok(await p3.waitForSelector('#splash', {state: 'visible', timeout: 3000}).then(() => true, () => false), '起動演出が出る');
   await p3.waitForSelector('#splash', {state: 'hidden', timeout: 4000}); ok(true, '起動演出は自動で消える');
   await p3.reload(); await p3.waitForTimeout(100); ok(!(await p3.locator('#splash').isVisible()), '同じ起動中は2回目を出さない');
 

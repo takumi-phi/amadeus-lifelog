@@ -132,6 +132,12 @@
     <textarea id="cardsText" rows="4" aria-label="日次カードのJSON" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <p class="actions"><button id="cardsGo">取り込む</button></p>
     <p class="muted small" id="cardsMsg" role="status"></p>
+
+    <h2>TEMPO の CSV を取り込む</h2>
+    <p class="muted small">紅莉栖班のTempoで書き出したCSVを読み込む。同じCSVを何度読んでも増えない。この端末の記録と重なる区間と「睡眠」の行は取り込まない。</p>
+    <label for="tempoFile">CSVを選ぶ</label>
+    <input type="file" id="tempoFile" accept=".csv,text/csv">
+    <p class="muted small" id="tempoMsg" role="status"></p>
   </section>
 
   <section class="screen" data-screen="settings" hidden>

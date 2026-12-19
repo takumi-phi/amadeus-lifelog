@@ -57,5 +57,14 @@ const {ok, finish} = require('./helpers.js');
   // 週次まとめ
   const md = L.digestMarkdown({from: '2026-12-14', to: '2026-12-20', totals: wk, memos, cards});
   ok(md.startsWith('# 週次｜12/14〜12/20') && md.includes('- 読書：2時間15分') && md.includes('12/18（金） 01:00 ドゥルーズ') && md.includes('12/16（水） 発表準備'), '週次まとめの下書き');
+
+  // Tempo の CSV を読む
+  const tcsv = '\uFEFF活動,開始日時(JST),終了日時(JST),秒数\r\n研究,2026-12-20 23:30:00,2026-12-21 00:00:00,1800\r\n研究,2026-12-21 00:00:00,2026-12-21 00:30:00,1800\r\n睡眠,2026-12-21 01:00:00,2026-12-21 08:00:00,25200\r\n"読書,小説",2026/12/21 9:00,2026/12/21 9:45,2700\r\n壊れた行,x,y,0\r\n';
+  const t = L.parseTempoCSV(tcsv);
+  ok(t.spans.length === 2 && t.spans[0].name === '研究' && t.spans[0].start === new Date(J('2026-12-20T23:30:00')).toISOString() && t.spans[0].end === new Date(J('2026-12-21T00:30:00')).toISOString(), 'Tempo CSV：0時で分かれた行を1区間に戻す');
+  ok(t.spans[1].name === '読書,小説' && t.skipped === 1 && t.bad === 1, 'Tempo CSV：引用・別の日付表記・睡眠は取り込まない・壊れた行を数える');
+  ok(L.toCSV(t.spans.map(x => ({...x})), now).split('\r\n')[1] === '研究,2026-12-20 23:30:00,2026-12-21 00:00:00,1800', '書き出したCSVと同じ形に戻る');
+  let threw = false; try { L.parseTempoCSV('a,b\n1,2'); } catch { threw = true; }
+  ok(threw, 'Tempo以外のCSVは断る');
   finish();
 })();
