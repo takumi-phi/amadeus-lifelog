@@ -170,6 +170,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p.waitForSelector('#todayLog >> text=誤字を直したメモ');
   ok(await p.locator('#todayLog >> text=ごじのあるメモ').count() === 0, 'メモの誤字を直せる（元の画面に戻る）');
   await p.fill('#memoNew', '間違えて書いたメモ'); await p.press('#memoNew', 'Enter');
+  await p.waitForSelector('#todayLog >> text=間違えて書いたメモ');   // 保存が終わってから移る
   await go('#timeline');
   await p.click('#days a.memo-link >> text=間違えて書いたメモ'); await p.waitForSelector('[data-screen=memo]:not([hidden])');
   dialogs.length = 0;
