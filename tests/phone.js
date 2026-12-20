@@ -2,7 +2,7 @@
 // 実機ではない。iPhone SE（375×553：Safariのバーを除いた表示域）〜Pro Max幅を模擬する
 const fs = require('fs'), path = require('path');
 const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
-const SCREENS = ['', '#capture', '#span/new', '#timeline', '#recall', '#digest', '#settings'];
+const SCREENS = ['', '#menu', '#span/new', '#timeline', '#recall', '#digest', '#settings'];
 (async () => {
   const {server, url} = await serve();
   const origin = url.replace(/\/$/, '');
@@ -12,9 +12,12 @@ const SCREENS = ['', '#capture', '#span/new', '#timeline', '#recall', '#digest',
   const p = await ctx.newPage(); watch(p, origin, errs);
   const go = async h => { await p.goto(url); await p.waitForFunction(() => document.body.dataset.route === ''); if (h) { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(h => document.body.dataset.route === h, h); } };
   await go('');
-  ok(await p.evaluate(() => [...document.querySelectorAll('.branch')].every(e => e.getBoundingClientRect().bottom <= innerHeight)), '4択がスクロールなしで一画面に収まる（375×553）');
-  await p.tap('.branch[data-to=capture]'); await p.waitForFunction(() => location.hash === '#capture');
-  ok(true, 'タップでCAPTUREへ遷移');
+  ok(await p.evaluate(() => { const r = document.querySelector('#acts .act').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; }), '起動すると記録のボタンがスクロールなしで見える（375×553）');
+  await p.tap('#menuLink'); await p.waitForFunction(() => location.hash === '#menu');
+  await p.waitForSelector('#branches .branch');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.branch')].every(e => e.getBoundingClientRect().bottom <= innerHeight)), 'メニューの3択がスクロールなしで一画面に収まる');
+  await p.tap('.branch[data-to=timeline]'); await p.waitForFunction(() => location.hash === '#timeline');
+  ok(true, 'タップでTIMELINEへ遷移');
 
   // 長いメモ・長い活動名・カードを入れて、はみ出しを見る
   await go('#capture');

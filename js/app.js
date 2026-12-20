@@ -32,13 +32,16 @@ async function route() {
   delete document.body.dataset.route;
   resetBranches();
   screen = name || 'menu';
-  switch (name) {
+  // 起動直後（ハッシュなし）は記録の画面。ほかの画面はメニュー（#menu）から開く（2026-12-20 拓未の要望）
+  if (!name) screen = 'capture';
+  switch (name || 'capture') {
     case 'capture': await renderCapture(); if (live()) show('capture'); break;
     case 'span': { const found = await renderSpan(arg); if (!live()) break; if (found) show('span'); else location.hash = '#capture'; break; }
     case 'timeline': await renderTimeline(arg); if (live()) { show('timeline'); if (arg) focusDay(arg); } break;
     case 'recall': show('recall'); await renderRecall(); break;
     case 'digest': await renderDigest(); if (live()) show('digest'); break;
     case 'settings': await renderSettings(); if (live()) show('settings'); break;
+    case 'menu': await renderMenu(); if (live()) { show('menu'); $('branches').querySelector('.branch')?.focus({preventScroll: true}); } break;
     default: screen = 'menu'; await renderMenu(); if (live()) { show('menu'); $('branches').querySelector('.branch')?.focus({preventScroll: true}); }
   }
   await renderAlert();

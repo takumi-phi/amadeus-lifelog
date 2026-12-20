@@ -10,26 +10,31 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   const p = await ctx.newPage(); watch(p, origin, errs, dialogs);
   // 画面を開き、描画が終わるまで待つ（同じ画面でも開き直す）
   const go = async (h, q = p) => { await q.goto(url); await q.waitForFunction(() => document.body.dataset.route === ''); if (h) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForFunction(h => document.body.dataset.route === h, h); } };
+  // 起動するとすぐ記録の画面（ほかの画面はメニューから）
   await p.goto(url);
-  await p.waitForSelector('#branches .branch');
-  ok(await p.locator('#branches .branch').count() === 4, 'メインメニューは4択');
+  await p.waitForSelector('[data-screen=capture]:not([hidden]) #acts .act');
+  ok(await p.evaluate(() => location.hash) === '' && await p.locator('#memoNew').isVisible(), '起動するとすぐ記録の画面');
   ok((await p.textContent('#status')).includes('端末内保存が利用できます'), 'IndexedDBが使える');
-  ok(/生活日 \d{4}/.test(await p.textContent('#today')), '今日の生活日を表示');
+  await p.click('#menuLink'); await p.waitForSelector('[data-screen=menu]:not([hidden]) #branches .branch');
+  ok(await p.locator('#branches .branch').count() === 3, 'メニューは TIMELINE・RECALL・DIGEST の3択');
+  ok(/生活日 \d{4}/.test(await p.textContent('#today')), 'メニューに今日の生活日を表示');
 
   // A-UI-02：連打しても1回だけ遷移
   await p.evaluate(() => { window.__h = 0; addEventListener('hashchange', () => window.__h++); });
-  await p.locator('.branch[data-to=capture]').click(); await p.locator('.branch[data-to=recall]').click({force: true}).catch(() => {});
+  await p.locator('.branch[data-to=timeline]').click(); await p.locator('.branch[data-to=recall]').click({force: true}).catch(() => {});
   await p.waitForTimeout(150);
   const mid = await p.evaluate(() => ({hash: location.hash, others: [...document.querySelectorAll('.branch:not(.chosen)')].map(e => +getComputedStyle(e).opacity)}));
-  ok(mid.hash === '' && mid.others.every(o => o < 1), '遷移前：ほかの選択肢はフェードアウト中');
-  await p.waitForFunction(() => location.hash === '#capture'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => window.__h) === 1 && await p.locator('[data-screen=capture]').isVisible(), '連打しても遷移は1回でCAPTUREへ');
+  ok(mid.hash === '#menu' && mid.others.every(o => o < 1), '遷移前：ほかの選択肢はフェードアウト中');
+  await p.waitForFunction(() => location.hash === '#timeline'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.__h) === 1 && await p.locator('[data-screen=timeline]').isVisible(), '連打しても遷移は1回でTIMELINEへ');
+  await p.click('#home'); await p.waitForSelector('[data-screen=capture]:not([hidden])');
+  ok(true, '左上のロゴで記録の画面に戻る');
 
   // キーボード
-  await p.goto(url); await p.waitForSelector('#branches .branch');
-  await p.focus('.branch[data-to=capture]'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
-  await p.waitForFunction(() => location.hash !== '' && location.hash !== '#capture');
-  ok(true, '矢印キーとEnterで選べる（' + await p.evaluate(() => location.hash) + '）');
+  await go('#menu');
+  await p.focus('.branch[data-to=timeline]'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
+  await p.waitForFunction(() => location.hash === '#recall');
+  ok(true, '矢印キーとEnterで選べる');
 
   // 一行メモ：Enterで保存、再読込後も残る
   await go('#capture');
@@ -55,7 +60,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await act('開発').dblclick(); await p.waitForTimeout(400);
   sp = await p.evaluate(async () => { const s = await import('./js/store.js'); return (await s.getAll('spans')).filter(x => x.name === '開発').length; });
   ok(sp <= 1, '連打で区間が二重にならない');
-  await p.goto(url); await p.waitForSelector('#branches .branch');
+  await go('#menu');
   const running = await p.locator('#menuRunning').isVisible();
   if (running) { ok((await p.textContent('#menuRunning')).includes('開発'), 'メニューに計測中を表示'); }
   await go('#capture');
@@ -141,7 +146,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p2.setInputFiles('#restoreFile', tmp); await p2.waitForSelector('#restorePlan:not([hidden])');
   await p2.click('#restoreGo'); await p2.waitForFunction(() => document.getElementById('restorePlan').hidden);
   await go('#timeline', p2);
-  ok(await p2.locator('text=差異と反復').count() === 1 && await p2.locator('#days .card').count() === 2, '復元でメモとカードが戻る');
+  ok(await p2.locator('#days >> text=差異と反復').count() === 1 && await p2.locator('#days .card').count() === 2, '復元でメモとカードが戻る');
   fs.unlinkSync(tmp);
 
   // 設定：生活日の区切り・活動名
@@ -159,6 +164,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   const c3 = await b.newContext(); const p3 = await c3.newPage(); watch(p3, origin, errs, dialogs);
   await p3.goto(url); ok(await p3.waitForSelector('#splash', {state: 'visible', timeout: 3000}).then(() => true, () => false), '起動演出が出る');
   await p3.waitForSelector('#splash', {state: 'hidden', timeout: 4000}); ok(true, '起動演出は自動で消える');
+  ok(await p3.locator('[data-screen=capture]').isVisible() && await p3.locator('#acts .act').first().isVisible(), '起動演出のあとすぐ記録のボタン');
   await p3.reload(); await p3.waitForTimeout(100); ok(!(await p3.locator('#splash').isVisible()), '同じ起動中は2回目を出さない');
 
   // 電波のない所でも開ける（sw.js）。写しの対象にアプリのファイルがすべて入っている
@@ -166,13 +172,13 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   const need = fs.readdirSync(require('path').join(__dirname, '..', 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f);
   ok(need.every(f => files.includes("'" + f + "'")), 'sw.js がすべてのJSを写す');
   const c4 = await b.newContext(); await noSplash(c4); const p4 = await c4.newPage(); watch(p4, origin, errs, dialogs);
-  await p4.goto(url); await p4.waitForSelector('#branches .branch');
+  await p4.goto(url); await p4.waitForSelector('#acts .act');
   await p4.evaluate(() => navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 300))));
   await c4.setOffline(true);
-  await p4.reload(); await p4.waitForSelector('#branches .branch', {timeout: 5000}).catch(() => {});
-  ok(await p4.locator('#branches .branch').count() === 4, '通信できなくてもホーム画面から開ける');
-  await p4.evaluate(() => { location.hash = '#capture'; }); await p4.waitForSelector('#acts .act', {timeout: 5000}).catch(() => {});
-  ok(await p4.locator('#acts .act').count() === 8, '通信できなくても記録できる');
+  await p4.reload(); await p4.waitForSelector('#acts .act', {timeout: 5000}).catch(() => {});
+  ok(await p4.locator('#acts .act').count() === 8, '通信できなくてもホーム画面から開けて記録できる');
+  await p4.evaluate(() => { location.hash = '#menu'; }); await p4.waitForSelector('#branches .branch', {timeout: 5000}).catch(() => {});
+  ok(await p4.locator('#branches .branch').count() === 3, '通信できなくてもメニューを開ける');
   await c4.setOffline(false);
 
   ok(errs.length === 0, '例外・CSP違反・外部通信なし' + (errs.length ? '：' + errs.join(' / ') : ''));
