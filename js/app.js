@@ -24,10 +24,11 @@ function show(name) {
     else if (!on) s.hidden = true;
   }
 }
-let screen = 'menu', routeSeq = 0;
+let screen = 'menu', routeSeq = 0, backTo = '#';   // backTo：メモ・計測を直したあとに戻る画面
 // 遷移が重なったら最後の遷移だけを表示する（読み出し中に別の画面へ移った場合）
 async function route() {
   const seq = ++routeSeq, live = () => seq === routeSeq;
+  if (!location.hash.startsWith('#memo/') && !location.hash.startsWith('#span/')) backTo = location.hash || '#';
   const [name, arg] = location.hash.slice(1).split('/');
   delete document.body.dataset.route;
   resetBranches();
@@ -37,6 +38,7 @@ async function route() {
   switch (name || 'capture') {
     case 'capture': await renderCapture(); if (live()) show('capture'); break;
     case 'span': { const found = await renderSpan(arg); if (!live()) break; if (found) show('span'); else location.hash = '#capture'; break; }
+    case 'memo': { const found = await renderMemo(arg); if (!live()) break; if (found) show('memo'); else location.hash = backTo; break; }
     case 'timeline': await renderTimeline(arg); if (live()) { show('timeline'); if (arg) focusDay(arg); } break;
     case 'recall': show('recall'); await renderRecall(); break;
     case 'digest': await renderDigest(); if (live()) show('digest'); break;
@@ -177,7 +179,7 @@ async function renderTodayLog() {
   const ul = $('todayLog'); ul.replaceChildren();
   for (const x of items) {
     const li = el('li');
-    if (x.m) { li.append(el('span', jstTime(Date.parse(x.m.at)), 't'), el('span', x.m.text, 'x')); const d = el('button', '削除', 'small-btn'); d.dataset.memo = x.m.id; li.append(d); }
+    if (x.m) { const a = el('a', x.m.text, 'memo-link'); a.href = '#memo/' + x.m.id; const x1 = el('span', null, 'x'); x1.append(a); li.append(el('span', jstTime(Date.parse(x.m.at)), 't'), x1); }
     else {
       const s = x.s, end = s.end ? jstTime(Date.parse(s.end)) : '計測中';
       li.append(el('span', jstTime(Date.parse(s.start)) + '–' + end, 't'));
@@ -189,11 +191,32 @@ async function renderTodayLog() {
   }
   if (!items.length) ul.append(el('li', 'まだ記録がありません。', 'muted'));
 }
-$('todayLog').addEventListener('click', async e => {
-  const b = e.target.closest('[data-memo]');
-  if (!b || !confirm('このメモを削除しますか？')) return;
-  await store.remove('memos', b.dataset.memo); await backup.markChanged(); await renderTodayLog();
-});
+
+// ---- メモを直す・消す（誤字・間違いの訂正） ------------------------------------
+let memoEditing = null;
+async function renderMemo(id) {
+  const m = await store.get('memos', id);
+  if (!m) return false;
+  memoEditing = m;
+  $('memoText').value = m.text; $('memoAt').value = jstLocal(Date.parse(m.at)); $('memoErr').hidden = true;
+  $('memoBack').href = backTo;
+  return true;
+}
+$('memoSave').onclick = async () => {
+  const err = t => { $('memoErr').textContent = t; $('memoErr').hidden = false; };
+  const text = $('memoText').value.trim(), at = fromLocal($('memoAt').value);
+  if (!text) return err('メモが空です。消すときは「このメモを削除」を押してください。');
+  if (Number.isNaN(at)) return err('時刻を入れてください。');
+  if (at > nowMs() + 60e3) return err('まだ来ていない時刻は入れられません。');
+  const keepAt = jstLocal(Date.parse(memoEditing.at)) === $('memoAt').value;   // 分まで同じなら秒を変えない
+  await store.put('memos', {...memoEditing, text, at: keepAt ? memoEditing.at : new Date(at).toISOString()});
+  await backup.markChanged(); status('メモを直しました'); location.hash = backTo;
+};
+$('memoDelete').onclick = async () => {
+  if (!memoEditing || !confirm('このメモを削除しますか？\n「' + memoEditing.text.slice(0, 40) + '」')) return;
+  await store.remove('memos', memoEditing.id); await backup.markChanged();
+  status('メモを削除しました'); location.hash = backTo;
+};
 
 // ---- 計測区間の手直し（押し忘れ・切り忘れの補正） ---------------------------
 let editing = null;
@@ -237,12 +260,12 @@ $('spanSave').onclick = async () => {
   if (!rec.end && others.some(x => !x.end)) return err('ほかに計測中の記録があります。終了の時刻を入れてください。');
   await store.put('spans', rec); await backup.markChanged();
   status('記録を保存しました');
-  location.hash = '#capture';
+  location.hash = backTo;
 };
 $('spanDelete').onclick = async () => {
   if (!editing?.id || !confirm('この記録を削除しますか？')) return;
   await store.remove('spans', editing.id); await backup.markChanged();
-  status('記録を削除しました'); location.hash = '#capture';
+  status('記録を削除しました'); location.hash = backTo;
 };
 
 // ---- TIMELINE：日ごとのカード（生活日） -------------------------------------
@@ -269,9 +292,16 @@ async function renderTimeline(focus) {
       if (c.url) { const a = el('a', 'Notionで開く'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; cd.append(a); }
       sec.append(cd);
     }
-    if (ms.length) { const ul = el('ul'); for (const m of ms) { const li = el('li'); li.append(el('span', jstTime(Date.parse(m.at)), 't'), m.text); ul.append(li); } sec.append(ul); }
+    if (ms.length) { const ul = el('ul'); for (const m of ms) { const li = el('li'), a = el('a', m.text, 'memo-link'); a.href = '#memo/' + m.id; li.append(el('span', jstTime(Date.parse(m.at)), 't'), a); ul.append(li); } sec.append(ul); }
     const names = Object.entries(acts).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]);
     if (names.length) { const tt = el('div', null, 'tot'); for (const [n, s] of names) tt.append(el('span', n + ' ' + fmtDur(s))); sec.append(tt); }
+    const daySpans = spans.filter(sp => lifeDay(sp.start, dayStart) === d).sort((a, b) => a.start.localeCompare(b.start));
+    if (daySpans.length) {   // 計測の明細（押し間違いを直す・消すための入口）
+      const det = el('details', null, 'spans'), ul = el('ul');
+      det.append(el('summary', '計測の明細（' + daySpans.length + '件）'));
+      for (const sp of daySpans) { const li = el('li'), a = el('a', sp.name); a.href = '#span/' + sp.id; li.append(el('span', jstTime(Date.parse(sp.start)) + '–' + (sp.end ? jstTime(Date.parse(sp.end)) : '計測中'), 't'), a); ul.append(li); }
+      det.append(ul); sec.append(det);
+    }
     if (!c && !ms.length && !names.length) { sec.classList.add('empty'); sec.append(el('p', '記録なし', 'none')); }
     box.append(sec);
   }
@@ -460,7 +490,8 @@ async function renderSettings() {
     const li = el('li'); li.dataset.id = a.id;
     const name = el('input'); name.type = 'text'; name.value = a.name; name.setAttribute('aria-label', '活動名');
     const lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = a.hidden; lab.append(cb, '隠す');
-    li.append(name, lab); ul.append(li);
+    const del = el('button', '削除', 'danger'); del.dataset.del = a.id;
+    li.append(name, lab, del); ul.append(li);
   }
   $('setStorage').textContent = store.storageOK ? 'この端末のブラウザ内（IndexedDB）' : '使えません（一時保存のみ）';
   const p = await navigator.storage?.persisted?.().catch(() => false);
@@ -475,6 +506,15 @@ $('actsEdit').addEventListener('change', async e => {
   if (!name) { li.querySelector('input[type=text]').value = a.name; return; }
   await store.put('activities', {...a, name, hidden}); await backup.markChanged();
   status('活動を更新しました');
+});
+
+$('actsEdit').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const a = await store.get('activities', b.dataset.del); if (!a) return;
+  if ((await store.getAll('spans')).some(s => !s.end && s.activityId === a.id)) { status('計測中の活動は削除できません。先に止めてください', true); return; }
+  if (!confirm('活動「' + a.name + '」を削除しますか？\nこれまでの計測は「' + a.name + '」の名前のまま残ります。')) return;
+  await store.remove('activities', a.id); await backup.markChanged();
+  status('活動を削除しました'); await renderSettings();
 });
 
 // ---- 警告 ---------------------------------------------------------------

@@ -74,7 +74,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p.fill('#spanStart', loc(base)); await p.fill('#spanEnd', loc(base - 600e3)); await p.click('#spanSave');
   ok((await p.textContent('#spanErr')).includes('終了は開始より後'), '終了が開始より前なら保存しない');
   await p.fill('#spanEnd', loc(base + 3600e3)); await p.click('#spanSave');
-  await p.waitForFunction(() => location.hash === '#capture');
+  await p.waitForFunction(() => location.hash === '' || location.hash === '#capture');
   await go('#span/new');
   await p.fill('#spanStart', loc(base + 1800e3)); await p.fill('#spanEnd', loc(base + 5400e3)); await p.click('#spanSave');
   await p.waitForTimeout(300); ok((await p.textContent('#spanErr')).includes('重なっています'), '重なる時刻は保存しない');
@@ -159,6 +159,37 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   ok(await p.inputValue('#dayStart') === '0', '区切り時刻を保存');
   await go('#capture');
   ok(await act('研究（論文）').count() === 1 && await p.locator('#acts .act').count() === 8, '名前の変更と隠すが効く');
+
+  // 間違えた記録を直す・消す
+  await go('#capture');
+  await p.fill('#memoNew', 'ごじのあるメモ'); await p.press('#memoNew', 'Enter');
+  await p.click('#todayLog a.memo-link >> text=ごじのあるメモ'); await p.waitForSelector('[data-screen=memo]:not([hidden])');
+  ok(await p.inputValue('#memoText') === 'ごじのあるメモ', '今日の記録のメモを押すと直す画面');
+  await p.fill('#memoText', '誤字を直したメモ'); await p.click('#memoSave');
+  await p.waitForFunction(() => location.hash === '#capture');
+  await p.waitForSelector('#todayLog >> text=誤字を直したメモ');
+  ok(await p.locator('#todayLog >> text=ごじのあるメモ').count() === 0, 'メモの誤字を直せる（元の画面に戻る）');
+  await p.fill('#memoNew', '間違えて書いたメモ'); await p.press('#memoNew', 'Enter');
+  await go('#timeline');
+  await p.click('#days a.memo-link >> text=間違えて書いたメモ'); await p.waitForSelector('[data-screen=memo]:not([hidden])');
+  dialogs.length = 0;
+  await p.click('#memoDelete'); await p.waitForFunction(() => location.hash === '#timeline');
+  await p.waitForTimeout(200);
+  ok(dialogs.some(d => d.includes('間違えて書いたメモ')) && await p.locator('#days >> text=間違えて書いたメモ').count() === 0, 'TIMELINEからメモを確認つきで削除できる');
+  await p.fill('#memoNew', '').catch(() => {});
+  const nSpans = await p.evaluate(async () => (await (await import('./js/store.js')).getAll('spans')).length);
+  const det = p.locator('#days details.spans').first();
+  await det.locator('summary').click(); await det.locator('a').first().click();
+  await p.waitForSelector('[data-screen=span]:not([hidden])');
+  await p.click('#spanDelete'); await p.waitForFunction(() => location.hash === '#timeline');
+  ok(await p.evaluate(async () => (await (await import('./js/store.js')).getAll('spans')).length) === nSpans - 1, 'TIMELINEの計測の明細から押し間違いを削除できる（TIMELINEに戻る）');
+  await go('#capture'); await p.fill('#actNew', 'まちがい活動'); await p.press('#actNew', 'Enter');
+  await p.waitForSelector('#acts .act >> text=まちがい活動');
+  await go('#settings');
+  await p.evaluate(() => [...document.querySelectorAll('#actsEdit li')].find(li => li.querySelector('input[type=text]').value === 'まちがい活動').querySelector('[data-del]').click());
+  await p.waitForFunction(() => ![...document.querySelectorAll('#actsEdit input[type=text]')].some(i => i.value === 'まちがい活動'));
+  await go('#capture');
+  ok(await p.locator('#acts .act >> text=まちがい活動').count() === 0, '間違えて足した活動を削除できる');
 
   // 起動演出
   const c3 = await b.newContext(); const p3 = await c3.newPage(); watch(p3, origin, errs, dialogs);

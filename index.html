@@ -69,6 +69,7 @@
       <button id="actAdd">追加</button>
     </div>
     <h2>今日の記録</h2>
+    <p class="muted small">メモや計測を押すと、直したり消したりできる。前の日の分は TIMELINE から。</p>
     <ul class="list log" id="todayLog"></ul>
     <p class="actions tight"><a href="#span/new" class="btnlink">押し忘れを手で足す</a></p>
   </section>
@@ -85,6 +86,17 @@
     <p class="muted small" id="spanNote"></p>
     <p class="error" id="spanErr" role="alert" hidden></p>
     <p class="actions"><button id="spanSave" class="primary">保存</button><button id="spanDelete" class="danger">この記録を削除</button></p>
+  </section>
+
+  <section class="screen" data-screen="memo" hidden>
+    <p><a href="#" id="memoBack">← 戻る</a></p>
+    <h1>メモを直す</h1>
+    <label for="memoText">メモ</label>
+    <textarea id="memoText" rows="3" aria-label="メモの本文"></textarea>
+    <label for="memoAt">時刻（日本時間）</label>
+    <input id="memoAt" type="datetime-local">
+    <p class="error" id="memoErr" role="alert" hidden></p>
+    <p class="actions"><button id="memoSave" class="primary">保存</button><button id="memoDelete" class="danger">このメモを削除</button></p>
   </section>
 
   <section class="screen" data-screen="timeline" hidden>
@@ -148,6 +160,7 @@
     <select id="dayStart"></select>
     <p class="muted small">この時刻より前の記録は前の日に入れる（25時に寝るなら4時）。TIMELINE と一言メモの日付に使う。週の合計とCSVは暦日（0時区切り）のまま。</p>
     <h2>活動</h2>
+    <p class="muted small">名前を直すと、これからの計測にだけ効く。削除しても、これまでの記録はその名前のまま残る。</p>
     <ul class="list acts-edit" id="actsEdit"></ul>
     <h2>保存</h2>
     <dl class="kv">

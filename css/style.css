@@ -194,3 +194,8 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 @media (max-width:520px){
   .acts{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 }
+.log a.memo-link,.day a.memo-link{font-weight:400;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.day details.spans{margin-top:6px;font-size:13px}
+.day details.spans summary{color:var(--muted);cursor:pointer;min-height:32px;display:flex;align-items:center}
+.day details.spans ul{margin:2px 0 0}
+#memoText{width:100%;font-size:16px}

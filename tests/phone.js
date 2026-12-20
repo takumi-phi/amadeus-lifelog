@@ -2,7 +2,7 @@
 // 実機ではない。iPhone SE（375×553：Safariのバーを除いた表示域）〜Pro Max幅を模擬する
 const fs = require('fs'), path = require('path');
 const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
-const SCREENS = ['', '#menu', '#span/new', '#timeline', '#recall', '#digest', '#settings'];
+const SCREENS = ['', '#menu', '#span/new', '#memo/m1', '#timeline', '#recall', '#digest', '#settings'];
 (async () => {
   const {server, url} = await serve();
   const origin = url.replace(/\/$/, '');
@@ -25,6 +25,7 @@ const SCREENS = ['', '#menu', '#span/new', '#timeline', '#recall', '#digest', '#
   await p.fill('#actNew', '区切りのないとても長い活動名ABCDEFGHIJKLMNOPQRSTUVWXYZ'); await p.tap('#actAdd');
   await p.waitForTimeout(200);
   await p.locator('#acts .act').first().tap(); await p.waitForTimeout(200);
+  await p.evaluate(async () => { const s = await import('./js/store.js'); await s.put('memos', {id: 'm1', at: new Date().toISOString(), text: '直す画面の試験用のメモ'.repeat(8)}); });
   await p.evaluate(async () => { const s = await import('./js/store.js'), L = await import('./js/life.js'); await s.put('cards', {id: 'day:x', day: L.lifeDay(Date.now()), title: 'カード'.repeat(30), summary: 'x'.repeat(300), note: '', tags: [], energy: '普通', url: ''}); });
 
   for (const w of [320, 375, 390, 430]) {
