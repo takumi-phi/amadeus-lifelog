@@ -1,5 +1,6 @@
 import * as store from './store.js';
 import * as backup from './backup.js';
+import * as sync from './sync.js';
 import {DEFAULT_ACTIVITIES, uid, now} from './schema.js';
 import {SPLASH, BRANCH, DAY_START, TIMELINE_DAYS} from './config.js';
 import {lifeDay, jstDate, jstTime, jstLocal, fromLocal, addDays, mondayOf, dayLabel, md, totalsByDay, sumRange,
@@ -338,6 +339,7 @@ async function renderDigest() {
   $('wkInfo').textContent = '一言メモ ' + mc + '件・Notionのカード ' + cc + '枚。計測中の記録は今の時刻までの暫定値。';
   $('wkText').hidden = true;
   await renderBackup();
+  await renderSync();
 }
 $('wkPrev').onclick = () => { week = addDays(week, -7); renderDigest(); };
 $('wkNext').onclick = () => { week = addDays(week, 7); renderDigest(); };
@@ -377,8 +379,9 @@ $('restoreGo').onclick = async () => {
 $('restoreCancel').onclick = () => { plan = null; $('restorePlan').hidden = true; $('restoreFile').value = ''; };
 $('cardsGo').onclick = async () => {
   try {
+    if (sync.busy()) await sync.syncCards();   // 自動同期と同時に書かない
     const r = await backup.importCards($('cardsText').value);
-    $('cardsMsg').textContent = '新規 ' + r.added + '枚・更新 ' + r.updated + '枚・変更なし ' + r.same + '枚' + (r.bad ? '・読めないカード ' + r.bad + '枚' : '') + '。';
+    $('cardsMsg').textContent = '新規 ' + r.added + '枚・更新 ' + r.updated + '枚・変更なし ' + r.same + '枚' + (r.conflict ? '・同じ日に2枚あるため見送り ' + r.conflict + '枚' : '') + (r.weekly ? '・週次カード ' + r.weekly + '枚は除く' : '') + (r.bad ? '・読めないカード ' + r.bad + '枚' : '') + '。';
     if (r.added || r.updated) $('cardsText').value = '';
     await renderDigest();
   } catch (e) { $('cardsMsg').textContent = '取り込めません：' + e.message; }
@@ -409,6 +412,40 @@ $('tempoFile').onchange = async () => {
   } catch (e) { $('tempoMsg').textContent = '読み込めません：' + e.message; }
   $('tempoFile').value = '';
 };
+
+// ---- Amadeus Sync：Notion の日次カードを自動で受け取る ------------------------
+// 起動・前面に戻ったとき・通信が戻ったときに裏で同期する。短い間の連続起動はまとめる（5分に1回）。
+const SYNC_GAP = 5 * 60e3;
+let lastTry = 0;
+const hm = iso => jstTime(Date.parse(iso));
+async function renderSync() {
+  const s = await sync.getState();
+  const last = s.lastOk ? '最終 ' + dayLabel(jstDate(Date.parse(s.lastOk))) + ' ' + hm(s.lastOk) : 'まだ同期していません';
+  const text = {
+    ok: '自動同期：' + last + (s.last && (s.last.added || s.last.updated) ? '（新規 ' + s.last.added + '・更新 ' + s.last.updated + '）' : '') + (s.last?.conflict ? '。同じ日に2枚あるカード ' + s.last.conflict + '枚は見送り' : '') + '。',
+    off: 'この配信先では自動同期を使えません。下の欄にJSONを貼って取り込みます。',
+    login: '自動同期：ログインが切れています（' + last + '）。',
+    wait: '自動同期：混み合っているため ' + (s.retryAt ? hm(s.retryAt) : '少し後') + ' 以降に再試行します（' + last + '）。',
+    offline: '自動同期：通信できませんでした。次に開いたときに再試行します（' + last + '）。',
+    error: '自動同期：カードの形が読めませんでした' + (s.message ? '（' + s.message + '）' : '') + '。' + last + '。',
+    idle: '自動同期：' + last + '。',
+  }[s.state] || '';
+  $('syncState').textContent = sync.busy() ? '自動同期：確認しています…' : text;
+  $('syncLogin').hidden = s.state !== 'login';
+  $('syncGo').hidden = s.state === 'off';
+}
+async function autoSync(force = false) {
+  if (!store.storageOK || (!force && Date.now() - lastTry < SYNC_GAP)) return;
+  lastTry = Date.now();
+  if (screen === 'digest') renderSync();
+  const s = await sync.syncCards({force});
+  if (screen === 'digest') await renderSync();
+  if (s.state === 'ok' && (s.last.added || s.last.updated) && screen === 'timeline') await renderTimeline();
+  return s;
+}
+$('syncGo').onclick = async () => { $('syncGo').disabled = true; try { await autoSync(true); } finally { $('syncGo').disabled = false; } };
+$('syncLogin').onclick = () => location.reload();   // 配信元の認証（Cloudflare Access）が開き直しで入り直させる
+addEventListener('online', () => autoSync(true));
 
 // ---- 設定 ---------------------------------------------------------------
 for (let h = 0; h <= 6; h++) $('dayStart').append(new Option(h === 0 ? '0時（暦日のまま）' : h + '時', String(h)));
@@ -478,13 +515,14 @@ document.documentElement.style.setProperty('--fade', BRANCH.fadeMs + 'ms');
 document.documentElement.style.setProperty('--enter', BRANCH.enterMs + 'ms');
 document.documentElement.style.setProperty('--scale', BRANCH.scale);
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && (screen === 'capture' || screen === 'menu')) route(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; autoSync(); if (screen === 'capture' || screen === 'menu') route(); });
 
 await store.open();
 const ds = await store.getMeta('dayStart');
 if (Number.isInteger(ds) && ds >= 0 && ds <= 6) dayStart = ds;
 status(store.storageOK ? '端末内保存が利用できます' : '端末内保存を確認できません。一時保存のみです', !store.storageOK);
 await Promise.all([splash(), route()]);
+autoSync();
 // 電波のない所でも開けるように（sw.js）。使えないブラウザでは何もしない
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 tick();

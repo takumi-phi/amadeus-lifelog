@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -127,8 +127,10 @@
       <p class="actions"><button id="restoreGo" class="primary">取り込む</button><button id="restoreCancel">やめる</button></p>
     </div>
 
-    <h2>NOTION のカードを取り込む</h2>
-    <p class="muted small">Claudeに「Life Logのカードをアプリ用のJSONで」と頼み、出てきたJSONをここに貼る。同じ日のカードは新しい方に置き換わる。</p>
+    <h2>NOTION のカード</h2>
+    <p class="muted small" id="syncState" role="status"></p>
+    <p class="actions"><button id="syncGo">今すぐ同期</button><button id="syncLogin" hidden>ログインし直す</button></p>
+    <p class="muted small">自動同期が使えないときは、Claudeに「Life Logのカードをアプリ用のJSONで」と頼み、出てきたJSONを下に貼る。</p>
     <textarea id="cardsText" rows="4" aria-label="日次カードのJSON" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <p class="actions"><button id="cardsGo">取り込む</button></p>
     <p class="muted small" id="cardsMsg" role="status"></p>

@@ -1,0 +1,32 @@
+# Cloudflare Workers へ配信する（Amadeus Sync）。Secrets に CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID があるときだけ動く。
+# GitHub Pages の配信はこれと別にそのまま残る（移行の確認が済むまで旧環境として使う。K-02）。
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 22
+      - name: 配る静的ファイルだけを dist/ に集める
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: mkdir dist && cp -r index.html sw.js manifest.webmanifest css js icons dist/
+      - name: デプロイ
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4 deploy
+      - name: 未設定
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "CLOUDFLARE_API_TOKEN が未設定なのでデプロイしない（GitHub Pages だけで動く）"

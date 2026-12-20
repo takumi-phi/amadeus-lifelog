@@ -1,0 +1,13 @@
+# Amadeus Sync の配信元（Cloudflare Workers）。静的なアプリ（dist/、デプロイ時に作る）と /api/cards を同じ配信元で出す。
+# 秘密の値・本人のメール・NotionのIDはここに書かない。Cloudflare のダッシュボードか `wrangler secret put` で入れる：
+#   NOTION_TOKEN, NOTION_DATA_SOURCE, ACCESS_TEAM_DOMAIN, ACCESS_AUD, ALLOWED_EMAIL
+name = "amadeus-lifelog"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true     # 独自ドメインなしで使う入口。ダッシュボードで workers.dev に Cloudflare Access をかける
+preview_urls = false   # Access のかからないプレビューの入口は作らない
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
