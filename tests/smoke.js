@@ -45,6 +45,24 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   await p.reload(); await p.waitForSelector('#todayLog li >> text=差異と反復');
   ok(true, '再読込後もメモが残る');
 
+  // 余力タップ：最後の値が選ばれ、TIMELINEに出る。同じ値は増えない
+  const en = v => p.locator('#energy .energy', {hasText: v});
+  await en('普通').click(); await p.waitForSelector('#todayLog >> text=余力：普通');
+  await en('余力なし').click(); await p.waitForSelector('#todayLog >> text=余力：余力なし');
+  await en('余力なし').click(); await p.waitForFunction(() => document.getElementById('status').textContent.includes('記録済み'));
+  ok(await p.locator('#todayLog li', {hasText: '余力：'}).count() === 2 && await en('余力なし').getAttribute('aria-pressed') === 'true' && await en('普通').getAttribute('aria-pressed') === 'false', '余力を1タップで記録（同じ値は増えない）');
+  await go('#timeline');
+  ok((await p.locator('#days .day h3 .e').first().textContent()) === '余力：余力なし', 'TIMELINEに最後の余力');
+  await p.evaluate(async () => { const s = await import('./js/store.js'), L = await import('./js/life.js'); await s.put('cards', {id: 'en', day: L.lifeDay(Date.now()), title: '試', summary: '', note: '', tags: [], energy: '不明', url: ''}); });
+  await go('#timeline');
+  const e1 = await p.locator('#days .day h3 .e').first().textContent();
+  await p.evaluate(async () => { const s = await import('./js/store.js'); await s.put('cards', {...await s.get('cards', 'en'), energy: '余裕あり'}); });
+  await go('#timeline');
+  const e2 = await p.locator('#days .day h3 .e').first().textContent();
+  ok(e1 === '余力：余力なし' && e2 === '余力：余裕あり', 'Notionの余力が不明ならタップの値、記入があればNotionが優先');
+  await p.evaluate(async () => (await import('./js/store.js')).remove('cards', 'en'));
+  await go('#capture');
+
   // タイマー：開始・切り替え・停止
   const act = n => p.locator('#acts .act', {hasText: n});
   await act('研究').click(); await p.waitForSelector('#acts .act[aria-pressed=true]');

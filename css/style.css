@@ -199,3 +199,8 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 .day details.spans summary{color:var(--muted);cursor:pointer;min-height:32px;display:flex;align-items:center}
 .day details.spans ul{margin:2px 0 0}
 #memoText{width:100%;font-size:16px}
+.energies{display:flex;align-items:center;gap:10px;margin-top:10px}
+#energyLabel{white-space:nowrap}
+#energy{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.energy{padding:8px 4px}
+.energy[aria-pressed=true]{border-color:var(--accent-hi);background:var(--soft);box-shadow:0 0 0 1px var(--accent)}

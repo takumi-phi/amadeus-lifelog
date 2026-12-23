@@ -4,7 +4,7 @@ import * as sync from './sync.js';
 import {DEFAULT_ACTIVITIES, uid, now} from './schema.js';
 import {SPLASH, BRANCH, DAY_START, TIMELINE_DAYS} from './config.js';
 import {lifeDay, jstDate, jstTime, jstLocal, fromLocal, addDays, mondayOf, dayLabel, md, totalsByDay, sumRange,
-  fmtDur, fmtClock, overlaps, toCSV, recall, terms, split, digestMarkdown, parseTempoCSV} from './life.js';
+  fmtDur, fmtClock, overlaps, toCSV, recall, terms, split, digestMarkdown, parseTempoCSV, ENERGY_TAPS, energyText, lastEnergy} from './life.js';
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -115,6 +115,28 @@ async function addMemo() {
 $('memoAdd').onclick = addMemo;
 $('memoNew').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addMemo(); } });
 
+// ---- CAPTURE：余力タップ（1日に何度でも。その日の最後の値を使う） -------------------
+const todayMemos = async () => (await store.getAll('memos')).filter(m => lifeDay(m.at, dayStart) === today());
+for (const v of ENERGY_TAPS) { const b = el('button', v, 'energy'); b.dataset.energy = v; b.setAttribute('aria-pressed', 'false'); $('energy').append(b); }
+async function renderEnergy() {
+  const cur = lastEnergy(await todayMemos());
+  for (const b of $('energy').children) b.setAttribute('aria-pressed', String(b.dataset.energy === cur));
+}
+let energyBusy = false;
+$('energy').addEventListener('click', async e => {
+  const v = e.target.closest('.energy')?.dataset.energy;
+  if (!v || energyBusy) return;
+  energyBusy = true;
+  try {
+    if (lastEnergy(await todayMemos()) === v) { status('余力は「' + v + '」で記録済みです'); return; }   // 同じ値の連打で増やさない
+    const t = now();
+    await store.put('memos', {id: uid(), created: t, at: t, text: energyText(v)});
+    await backup.markChanged();
+    status('余力を記録しました（' + v + '）');
+    await renderTodayLog();
+  } finally { energyBusy = false; }
+});
+
 // ---- CAPTURE：TEMPO（活動タイマー） ----------------------------------------
 async function renderCapture() {
   const acts = (await activities()).filter(a => !a.hidden);
@@ -172,6 +194,7 @@ async function tick() {
 
 // 今日（生活日）の一言メモと計測区間
 async function renderTodayLog() {
+  await renderEnergy();
   const t = today();
   const memos = (await store.getAll('memos')).filter(m => lifeDay(m.at, dayStart) === t);
   const spans = (await store.getAll('spans')).filter(s => lifeDay(s.start, dayStart) === t || !s.end);
@@ -282,7 +305,8 @@ async function renderTimeline(focus) {
     const d = addDays(t, -i), c = cByDay[d], ms = (mByDay[d] || []).sort((a, b) => a.at.localeCompare(b.at)), acts = tot[d] || {};
     const sec = el('section', null, 'day'); sec.id = 'day-' + d;
     const h = el('h3', dayLabel(d) + (i === 0 ? ' 今日' : ''));
-    if (c?.energy) h.append(el('span', '余力：' + c.energy, 'e'));
+    const energy = c?.energy && c.energy !== '不明' ? c.energy : lastEnergy(ms) || c?.energy;   // Notionの記入が優先。不明なら端末のタップ
+    if (energy) h.append(el('span', '余力：' + energy, 'e'));
     sec.append(h);
     if (c) {
       const cd = el('div', null, 'card');

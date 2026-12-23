@@ -74,6 +74,14 @@ export function toCSV(spans, nowMs, from = '', to = '') {
   return ['活動,開始日時(JST),終了日時(JST),秒数', ...rows.map(r => [cell(r[1]), jstDateTime(r[0]), jstDateTime(r[2]), r[3]].join(','))].join('\r\n') + '\r\n';
 }
 
+// ---- 余力タップ ------------------------------------------------------------
+// 余力は「余力：普通」という一行メモとして残す（データの形を増やさず、直す・消す・検索・バックアップがそのまま使える）。
+export const ENERGY_TAPS = ['余裕あり', '普通', '余力なし'];
+export const energyText = v => '余力：' + v;
+export const energyOf = text => ENERGY_TAPS.find(v => energyText(v) === String(text).trim()) || '';
+// その日のメモのうち、いちばん新しい余力タップの値（なければ空）
+export const lastEnergy = memos => memos.filter(m => energyOf(m.text)).sort((a, b) => a.at.localeCompare(b.at)).map(m => energyOf(m.text)).pop() || '';
+
 // ---- 想起検索（RECALL） ----------------------------------------------------
 export const norm = s => String(s ?? '').normalize('NFKC').toLowerCase();
 export const terms = q => norm(q).split(/\s+/).filter(Boolean);
