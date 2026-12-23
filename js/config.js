@@ -1,4 +1,4 @@
-// 演出・表示の調整値。演出は Amadeus と同じ値（色だけ琥珀）
+// 演出・表示の調整値。演出は Amadeus と同じ値
 export const SPLASH = {
   enabled: true,           // A-UI-01 起動タイトル演出（タップ・キーでスキップ可）
   ms: 1900,

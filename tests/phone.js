@@ -41,7 +41,7 @@ const SCREENS = ['', '#menu', '#span/new', '#memo/m1', '#timeline', '#recall', '
     await go(h); await p.waitForTimeout(500);   // 画面に入る演出（拡大）が終わってから測る
     const small = await p.evaluate(() => [...document.querySelectorAll('input:not([type=checkbox]):not([type=file]),select,textarea')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.tagName));
     ok(small.length === 0, (h || 'menu') + '：入力欄の文字は16px以上（Safariの自動拡大を防ぐ）' + (small.length ? '：' + small.join(',') : ''));
-    const tiny = await p.evaluate(() => [...document.querySelectorAll('button,.gear,.btnlink')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => (e.id || e.textContent.trim()).slice(0, 12)));
+    const tiny = await p.evaluate(() => [...document.querySelectorAll('button,.gear,.btnlink,.newslink')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => (e.id || e.textContent.trim()).slice(0, 12)));
     ok(tiny.length === 0, (h || 'menu') + '：ボタンは高さ44px以上' + (tiny.length ? '：' + tiny.join(',') : ''));
   }
   await go('#capture');

@@ -17,6 +17,7 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   ok((await p.textContent('#status')).includes('端末内保存が利用できます'), 'IndexedDBが使える');
   await p.click('#menuLink'); await p.waitForSelector('[data-screen=menu]:not([hidden]) #branches .branch');
   ok(await p.locator('#branches .branch').count() === 3, 'メニューは TIMELINE・RECALL・DIGEST の3択');
+  ok(await p.locator('header.bar a').count() === 2 && await p.locator('#settingsLink').isVisible(), '上部はロゴとMENUだけで、設定はメニューから');
   ok(/生活日 \d{4}/.test(await p.textContent('#today')), 'メニューに今日の生活日を表示');
 
   // A-UI-02：連打しても1回だけ遷移
@@ -168,7 +169,8 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   fs.unlinkSync(tmp);
 
   // 設定：生活日の区切り・活動名
-  await go('#settings');
+  await go('#menu'); await p.click('#settingsLink'); await p.waitForFunction(() => document.body.dataset.route === '#settings');
+  ok(await p.textContent('#setVersion') === /## (v[\d.]+)/.exec(fs.readFileSync(require('path').join(__dirname, '..', 'CHANGELOG.md'), 'utf8'))[1], '設定の版が変更履歴の最新と同じ');
   await p.selectOption('#dayStart', '0');
   await p.locator('#actsEdit li input[type=text]').first().fill('研究（論文）'); await p.locator('#actsEdit li input[type=text]').first().press('Tab');
   await p.waitForTimeout(200);

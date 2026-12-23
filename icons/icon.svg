@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#0b0b0e"/>
+  <!-- 左から入る信号線と結節点（Amadeus の起動演出と同じ意匠） -->
+  <path d="M40 256 H126" stroke="#b3122e" stroke-width="12"/>
+  <!-- 一日の輪と、白い時計の針 -->
+  <circle cx="276" cy="256" r="150" fill="none" stroke="#b3122e" stroke-width="18"/>
+  <path d="M276 156 V256 L344 300" fill="none" stroke="#ecebe8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="126" cy="256" r="17" fill="#e0334f"/>
+</svg>

@@ -4,7 +4,7 @@
 企画書：Notion「Amadeus Life Log｜ライフログシステム 開発企画書（岡部班起草）」。
 
 ## できること
-起動すると記録の画面（CAPTURE）が開く。ほかの画面は上部の MENU から、設定は SET から。
+起動すると記録の画面（CAPTURE）が開く。ほかの画面と設定は上部の MENU から。配色と部品は姉妹アプリ（Amadeus・Amadeus Writing）と同じ。
 
 | 画面 | 内容 |
 |---|---|

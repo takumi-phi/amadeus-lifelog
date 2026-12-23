@@ -1,8 +1,8 @@
-/* 黒基調・琥珀の信号線（Amadeus の深紅を琥珀に替えた姉妹版） */
+/* 黒基調・深紅の信号線。配色と部品は Amadeus・Amadeus Writing の style.css と同じ */
 :root{
   color-scheme:dark;
   --bg:#000;--panel:#0b0b0e;--fg:#e8e6e3;--muted:#8d8d96;--line:#1f1f25;
-  --accent:#b8730f;--accent-hi:#f0a830;--soft:#2a1a06;
+  --accent:#b3122e;--accent-hi:#e0334f;--soft:#2a1016;
   --fade:320ms;--enter:400ms;--scale:1.08;
 }
 *{box-sizing:border-box}
@@ -29,7 +29,7 @@ input,textarea,select{width:100%;padding:9px 10px;background:var(--panel);border
 textarea{resize:vertical;min-height:120px}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 14px;min-height:44px;cursor:pointer} /* 44px：iOSの推奨タップ領域 */
-button.primary{background:var(--accent);border-color:var(--accent);font-weight:700;color:#000}
+button.primary{background:var(--accent);border-color:var(--accent);font-weight:700}
 button.danger{color:var(--accent-hi)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>input{flex:1;min-width:160px}
@@ -132,7 +132,6 @@ button.danger{color:var(--accent-hi)}
 h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin:28px 0 8px;border-top:1px solid var(--line);padding-top:16px}
 .small{font-size:12px}
 .actions.tight{margin-top:4px}
-.brand small{font-size:10px;letter-spacing:.3em;color:var(--accent-hi);margin-left:.3em}
 .today{margin:0;color:var(--muted);letter-spacing:.12em;font-size:13px}
 .running{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;min-height:44px;border:1px solid var(--accent);border-radius:10px;color:var(--fg);text-decoration:none}
 .running::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-hi);animation:pulse 1.6s ease-in-out infinite}
@@ -140,10 +139,11 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 @keyframes pulse{50%{opacity:.25}}
 .memo-add{margin-top:4px}
 .clock{min-height:1.7em;font-variant-numeric:tabular-nums;color:var(--accent-hi);letter-spacing:.05em}
+.clock.idle{color:var(--muted)}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
 .act{min-height:56px;border-radius:8px;text-align:left;padding:8px 12px;overflow-wrap:anywhere}
 .act small{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.act[aria-pressed=true]{border-color:var(--accent-hi);background:var(--soft);box-shadow:0 0 0 1px var(--accent)}
+.act[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
 .act[aria-pressed=true] small{color:var(--accent-hi)}
 .act-add{margin-top:10px}
 .log li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -203,4 +203,11 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 #energyLabel{white-space:nowrap}
 #energy{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .energy{padding:8px 4px}
-.energy[aria-pressed=true]{border-color:var(--accent-hi);background:var(--soft);box-shadow:0 0 0 1px var(--accent)}
+.energy[aria-pressed=true]{border-color:var(--accent);color:var(--accent-hi)}
+/* メニュー下の小さな入口（Amadeus・Amadeus Writing と同じ部品） */
+.sublinks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.newslink{display:flex;align-items:baseline;gap:12px;padding:10px 16px;min-height:44px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg)}
+.newslink b{font-weight:500;letter-spacing:.32em;font-size:14px}
+.newslink span{font-size:12px;color:var(--muted)}
+.newslink:hover,.newslink:focus-visible{border-color:var(--accent)}
+@media (max-width:520px){.sublinks{grid-template-columns:1fr;gap:8px}.newslink{flex-wrap:wrap;gap:2px 12px}}

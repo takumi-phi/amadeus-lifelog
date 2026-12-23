@@ -1,7 +1,7 @@
 // 電波のない所でもホーム画面から開けるようにする。通信できるときは常に新しい版を取り（ネット優先）、
 // 取れないときだけ前回の写しを使う。アプリのファイルだけを扱い、生活の記録には触れない（記録はIndexedDB）。
 // 同期のAPI（/api/）と配信元の認証（/cdn-cgi/）は写さず、手も出さない：応答や認証情報を端末のキャッシュに残さない。
-const CACHE = 'amadeus-lifelog-v3';
+const CACHE = 'amadeus-lifelog-v4';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/backup.js', 'js/config.js', 'js/life.js', 'js/merge.js', 'js/schema.js', 'js/store.js', 'js/sync.js'];
 const SCOPE = new URL(self.registration.scope).pathname;

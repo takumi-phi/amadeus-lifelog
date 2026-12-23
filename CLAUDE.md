@@ -8,4 +8,5 @@
 - 生活日は起床日（既定は4時区切り、設定で0〜6時）。TIMELINE と RECALL と一言メモの週振り分けは生活日、週次の活動合計と CSV は暦日（日本時間0時で分割、Tempo と同じ）。週は月曜始まり。
 - データの形を変えたら `js/schema.js` の `SCHEMA` と `migrate()`、README の JSON形式を更新する。
 - 変更したら `npm test` を通す。iPhone の Safari が対象なので、入力欄16px以上・ボタン44px以上・横はみ出しなしを保つ。
+- 見た目は姉妹アプリに揃える（2026-12-24 拓未）：黒地に深紅、上部は AMADEUS・状態・MENU だけ、部品は Amadeus Writing の style.css と同じ。版は index.html の設定画面と CHANGELOG で一致させる。
 - `sw.js` はネット優先。JSファイルを足したら `FILES` に足し、`CACHE` の番号を上げる。キャッシュ優先にしない（古い版が残るため）。

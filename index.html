@@ -35,10 +35,9 @@
 </div>
 
 <header class="bar">
-  <a href="#" class="brand" id="home" aria-label="記録の画面へ">AMADEUS<small>LOG</small></a>
+  <a href="#" class="brand" id="home" aria-label="記録の画面へ">AMADEUS</a>
   <span class="status" id="status" role="status" aria-live="polite"></span>
   <a href="#menu" class="gear" id="menuLink" aria-label="メニュー">MENU</a>
-  <a href="#settings" class="gear" id="settingsLink" aria-label="設定">SET</a>
 </header>
 <div id="alert" class="alert" role="alert" hidden></div>
 
@@ -52,6 +51,10 @@
       <button class="branch" data-to="recall"><b>RECALL</b><span>検索・1年前の今日</span></button>
       <button class="branch" data-to="digest"><b>DIGEST</b><span>週次まとめ・書き出し</span></button>
     </nav>
+    <div class="sublinks">
+      <a href="#" class="newslink"><b>CAPTURE</b><span>記録する</span></a>
+      <a href="#settings" class="newslink" id="settingsLink"><b>SETTINGS</b><span>活動・保存・版</span></a>
+    </div>
   </section>
 
   <section class="screen" data-screen="capture" hidden>
@@ -72,7 +75,7 @@
       <input id="actNew" placeholder="活動を足す" aria-label="新しい活動の名前">
       <button id="actAdd">追加</button>
     </div>
-    <h2>今日の記録</h2>
+    <h2>TODAY</h2>
     <p class="muted small">メモや計測を押すと、直したり消したりできる。前の日の分は TIMELINE から。</p>
     <ul class="list log" id="todayLog"></ul>
     <p class="actions tight"><a href="#span/new" class="btnlink">押し忘れを手で足す</a></p>
@@ -171,6 +174,7 @@
       <dt>保存場所</dt><dd id="setStorage"></dd>
       <dt>永続化</dt><dd id="setPersist"></dd>
       <dt>演出</dt><dd id="setMotion"></dd>
+      <dt>版</dt><dd id="setVersion">v0.4.0</dd>
     </dl>
     <p class="muted small">記録はこの端末のブラウザの中だけに置き、外へは送らない。iPhoneでは「ホーム画面に追加」して使い、週に一度 DIGEST からJSONバックアップを出しておく。</p>
   </section>
