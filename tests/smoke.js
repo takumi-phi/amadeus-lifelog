@@ -224,8 +224,13 @@ const {serve, launch, ok, finish, watch, noSplash} = require('./helpers.js');
   const need = fs.readdirSync(require('path').join(__dirname, '..', 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f);
   ok(need.every(f => files.includes("'" + f + "'")), 'sw.js がすべてのJSを写す');
   const c4 = await b.newContext(); await noSplash(c4); const p4 = await c4.newPage(); watch(p4, origin, errs, dialogs);
+  // 同じ配信元にある姉妹アプリの写しと、このアプリの古い写しを先に置いておく
+  const seed = await c4.newPage(); await seed.goto(url + 'manifest.webmanifest');   // アプリの外のページなので watch しない（favicon の404が出る）
+  await seed.evaluate(() => Promise.all(['amadeus-pomodoro-v1', 'amadeus-lifelog-v1'].map(k => caches.open(k)))); await seed.close();
   await p4.goto(url); await p4.waitForSelector('#acts .act');
   await p4.evaluate(() => navigator.serviceWorker.ready.then(() => new Promise(r => setTimeout(r, 300))));
+  const kept = await p4.evaluate(() => caches.keys());
+  ok(kept.includes('amadeus-pomodoro-v1') && !kept.includes('amadeus-lifelog-v1'), '古い写しだけを消し、姉妹アプリの写しは残す');
   await c4.setOffline(true);
   await p4.reload(); await p4.waitForSelector('#acts .act', {timeout: 5000}).catch(() => {});
   ok(await p4.locator('#acts .act').count() === 8, '通信できなくてもホーム画面から開けて記録できる');
