@@ -27,12 +27,15 @@ const card = (day, title, updated, extra = {}) => ({day, title, summary: '架空
   const go = async h => { await p.goto(url); await p.waitForFunction(() => document.body.dataset.route === ''); if (h) { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(h => document.body.dataset.route === h, h); } };
   const state = () => p.evaluate(async () => (await (await import('./js/sync.js')).getState()));
   const cardsOf = () => p.evaluate(async () => (await (await import('./js/store.js')).getAll('cards')).sort((a, b) => a.day.localeCompare(b.day)));
-  const syncNow = () => p.evaluate(async () => (await import('./js/sync.js')).syncCards({force: true}));
+  // アプリの自動同期（通信が戻ったときなど）が走っていれば、終わってから新しく1回同期する。syncCards は走っている回に相乗りするため
+  const syncNow = () => p.evaluate(async () => { const s = await import('./js/sync.js'); while (s.busy()) await new Promise(r => setTimeout(r, 20)); return s.syncCards({force: true}); });
+  // 同期の状態を待つ。waitForFunction は async 関数の結果を待たずに通してしまうので使わない
+  const untilState = async (q, want) => { for (const end = Date.now() + 15000; Date.now() < end; await q.waitForTimeout(30)) if (await q.evaluate(async () => (await (await import('./js/sync.js')).getState()).state) === want) return; throw Error('同期の状態が ' + want + ' にならない'); };
 
   // 1. 前日カード作成後の初回起動で1枚。再起動3回でも1枚。後日の訂正は同じカードに
   pages = [[card('2026-12-19', '架空の一日', '2026-12-19T18:30:00.000Z'), {day: '', title: '週次｜12/14〜12/20'}]];
   await go('');
-  await p.waitForFunction(async () => (await (await import('./js/sync.js')).getState()).state === 'ok');
+  await untilState(p, 'ok');
   let cs = await cardsOf();
   ok(cs.length === 1 && cs[0].id === 'day:2026-12-19' && cs[0].title === '架空の一日', '起動するとカードが1枚届く（週次カードは除く）');
   for (let i = 0; i < 3; i++) { await p.reload(); await p.waitForFunction(() => document.body.dataset.route === ''); await syncNow(); }
@@ -99,7 +102,7 @@ const card = (day, title, updated, extra = {}) => ({day, title, summary: '架空
   const c2 = await b.newContext(); await noSplash(c2);
   const q = await c2.newPage();
   await q.goto(u2 + '#digest'); await q.waitForFunction(() => document.body.dataset.route === '#digest');
-  await q.waitForFunction(async () => (await (await import('./js/sync.js')).getState()).state === 'off');
+  await untilState(q, 'off');
   await q.evaluate(() => { location.hash = ''; location.hash = '#digest'; }); await q.waitForFunction(() => document.body.dataset.route === '#digest');
   ok((await q.textContent('#syncState')).includes('自動同期を使えません') && !(await q.locator('#syncGo').isVisible()), 'APIのない配信先では手動取込だけ');
 
