@@ -17,6 +17,8 @@
     box = document.createElement('div'); box.className = 'tone'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '画面の明るさ');
     const label = document.createElement('span'); label.textContent = '画面の明るさ'; box.append(label);
     for (const [v, t] of Object.entries(NAMES)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.tone = v; b.textContent = t; b.addEventListener('click', e => { e.stopPropagation(); pick(v); }); box.append(b); }
-    document.body.append(box); paint();
+    // 幅に余裕があれば上のメニューに小さく置く。狭ければ画面の一番下。上のメニューがないアプリでは画面の上端
+    const wide = matchMedia('(min-width:700px)'), place = () => { const bar = document.querySelector('.bar'); box.classList.toggle('up', wide.matches); if (!wide.matches) document.body.append(box); else if (bar) bar.append(box); else document.body.prepend(box); };
+    place(); wide.addEventListener('change', place); paint();
   });
 })();

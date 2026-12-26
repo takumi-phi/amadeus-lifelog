@@ -226,6 +226,13 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 .tone span{margin-right:6px}
 .tone button{min-width:52px;min-height:44px;padding:4px 12px;font-size:13px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:7px;cursor:pointer}
 .tone button[aria-pressed=true]{color:var(--fg);border-color:var(--accent)}
+/* 幅に余裕があるとき：上のメニューの右端に小さく置く */
+.tone.up{flex:none;gap:0;padding:0;order:8}
+.tone.up span{display:none}
+.tone.up button{min-width:44px;padding:0 8px;font-size:12px;border-radius:0;margin-left:-1px;position:relative}
+.tone.up button:first-of-type{border-radius:6px 0 0 6px;margin-left:0}
+.tone.up button:last-of-type{border-radius:0 6px 6px 0}
+.tone.up button[aria-pressed=true]{background:var(--soft);z-index:1}
 /* ホーム画面から開くと時刻の文字は白のまま。明るい表示でも読めるよう、その帯だけ黒にする */
 :root[data-tone=light] body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#000;z-index:60}
 @media print{.tone{display:none}}
