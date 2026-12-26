@@ -11,7 +11,7 @@ a{color:var(--accent-hi)}
 [hidden]{display:none!important}
 .muted{color:var(--muted)}
 
-.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;background:var(--bar-bg,rgba(0,0,0,.88));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
 .brand{color:var(--fg);text-decoration:none;font-weight:400;letter-spacing:.45em}
 .status{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -29,7 +29,7 @@ input,textarea,select{width:100%;padding:9px 10px;background:var(--panel);border
 textarea{resize:vertical;min-height:120px}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 14px;min-height:44px;cursor:pointer} /* 44px：iOSの推奨タップ領域 */
-button.primary{background:var(--accent);border-color:var(--accent);font-weight:700}
+button.primary{color:var(--on-accent,var(--fg));background:var(--accent);border-color:var(--accent);font-weight:700}
 button.danger{color:var(--accent-hi)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>input{flex:1;min-width:160px}
@@ -85,7 +85,7 @@ button.danger{color:var(--accent-hi)}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ---- A-UI-01 起動演出：三つの信号線が一点に収束し、選ばれた一本だけが先へ伸びる（Branch Resolveと同じ思想） ---- */
-.splash{position:fixed;inset:0;z-index:10;background:#000;display:grid;place-items:center;transition:opacity .35s ease;cursor:pointer}
+.splash{position:fixed;inset:0;z-index:10;background:var(--bg,#000);display:grid;place-items:center;transition:opacity .35s ease;cursor:pointer}
 .splash.out{opacity:0}
 .splash-inner{display:grid;justify-items:center;gap:18px;width:min(78vw,480px)}
 .mark{width:100%;overflow:visible}
@@ -211,3 +211,21 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 .newslink span{font-size:12px;color:var(--muted)}
 .newslink:hover,.newslink:focus-visible{border-color:var(--accent)}
 @media (max-width:520px){.sublinks{grid-template-columns:1fr;gap:8px}.newslink{flex-wrap:wrap;gap:2px 12px}}
+
+/* ---- 画面の明るさ（js/theme.js）。明るい表示の色はここに集める。暗い表示の色は各所の元の値のまま ---- */
+:root[data-tone=light]{
+  color-scheme:light;
+  --bg:#f7f5f2;--panel:#fff;--fg:#1b1a1d;--muted:#5f5d66;--line:#d9d5cf;
+  --accent:#b3122e;--accent-hi:#a80f2a;--hi:#a80f2a;--soft:#fae4e8;
+  --ok:#2c6e60;--rest:#2c6e60;--warn:#8a5a00;--ok-line:#9cc4ba;
+  --on-accent:#fff;--bar-bg:rgba(247,245,242,.92);--sink:#fdfcfa;--hover:#ece8e2;--edge:#bdb8b0;--edge2:#8f8b85;--dim:#6b6870;
+  --line2:#e4e0da;--wire:#c98492;--edge-a:#e3b3bd;--seg:#d98c9b;--go:#1f7a5f;--go-bg:#e0f2ec;
+  --note:#8a5a00;--note-line:#dcc48c;--note-bg:#fdf6e3;--ask:#a80f2a;--ask-mute:#7a4a55;
+}
+.tone{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px calc(20px + env(safe-area-inset-bottom));font-size:13px;color:var(--muted)}
+.tone span{margin-right:6px}
+.tone button{min-width:52px;min-height:44px;padding:4px 12px;font-size:13px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:7px;cursor:pointer}
+.tone button[aria-pressed=true]{color:var(--fg);border-color:var(--accent)}
+/* ホーム画面から開くと時刻の文字は白のまま。明るい表示でも読めるよう、その帯だけ黒にする */
+:root[data-tone=light] body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#000;z-index:60}
+@media print{.tone{display:none}}
