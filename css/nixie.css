@@ -1,4 +1,4 @@
-/* ニキシー管の時計と数字、メニュー画面の世界線（js/nixie.js）。Amadeus の全アプリで同じファイルを使う。管は明るい表示でも黒いガラスのまま */
+/* ニキシー管の時計と数字、全画面の背景に流す世界線（js/nixie.js）。Amadeus の全アプリで同じファイルを使う。管は明るい表示でも黒いガラスのまま */
 .tubes{display:inline-flex;gap:.08em;padding:.16em .24em;border-radius:.32em;background:linear-gradient(#1c1613,#090706 45%,#16100d);box-shadow:0 0 0 1px #4a3426;font:200 25px/1 "Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tubes i{position:relative;width:.8em;height:1.36em;border-radius:.36em .36em .16em .16em;display:grid;place-items:center;font-style:normal;color:#ffb27a;text-shadow:0 0 .12em #ff7a1f,0 0 .36em #ff5a00;background:radial-gradient(ellipse at 50% 55%,rgba(255,106,20,.26),transparent 68%),linear-gradient(90deg,rgba(255,255,255,.13),transparent 24%,transparent 80%,rgba(255,255,255,.07))}
 .tubes i::before{content:"8";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,190,140,.07);text-shadow:none}
@@ -24,6 +24,7 @@ body>.nixclock{padding:calc(8px + env(safe-area-inset-top)) 0 4px}
 body{isolation:isolate} /* 線を body の背景より前、中身より後ろに置く */
 .attractor{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .attractor path{fill:none;stroke:var(--wl-bg);stroke-width:.8;vector-effect:non-scaling-stroke}
+@media(max-width:699px){.attractor path{opacity:.7}} /* 狭い画面では線が詰まり、文字と重なりやすいので少し薄くする */
 /* 文字に線が重ならないよう、メニューの札には地の色を敷く */
 .attractor~* .branch,.attractor~* .newslink{background-color:var(--bg)}
 @media(prefers-reduced-motion:reduce){.tubes i{animation:none!important}}
