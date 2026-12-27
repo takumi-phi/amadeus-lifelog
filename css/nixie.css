@@ -1,0 +1,30 @@
+/* ニキシー管の時計と数字、メニュー画面の世界線（js/nixie.js）。Amadeus の全アプリで同じファイルを使う。管は明るい表示でも黒いガラスのまま */
+.tubes{display:inline-flex;gap:.08em;padding:.16em .24em;border-radius:.32em;background:linear-gradient(#1c1613,#090706 45%,#16100d);box-shadow:0 0 0 1px #4a3426;font:200 25px/1 "Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tubes i{position:relative;width:.8em;height:1.36em;border-radius:.36em .36em .16em .16em;display:grid;place-items:center;font-style:normal;color:#ffb27a;text-shadow:0 0 .12em #ff7a1f,0 0 .36em #ff5a00;background:radial-gradient(ellipse at 50% 55%,rgba(255,106,20,.26),transparent 68%),linear-gradient(90deg,rgba(255,255,255,.13),transparent 24%,transparent 80%,rgba(255,255,255,.07))}
+.tubes i::before{content:"8";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,190,140,.07);text-shadow:none}
+.tubes .dot{width:.36em}.tubes .dot::before{content:none}
+.tubes .flip{animation:swap .16s ease-out}.tubes .flop{animation:swap2 .16s ease-out} /* 毎秒変わる桁も読めるよう、消さずに一瞬だけ明るさを変える */
+@keyframes swap{0%{color:#c96a2c}60%{color:#ffe0c4}}
+@keyframes swap2{0%{color:#c96a2c}60%{color:#ffe0c4}}
+@keyframes lit{0%,40%{color:transparent;text-shadow:none}20%,60%{color:#a14a14}80%{color:#ffe0c4}}
+
+/* 時計。上のメニューの一番上に細い段で置き、幅が十分あるときはメニューと同じ段に入れる */
+.nixclock{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;pointer-events:none}
+.nixclock .tubes{font-size:15px;font-weight:300}
+.nixclock b{font-size:12px;font-weight:400;color:var(--nixie,#ff9a4d)}
+.bar .nixclock{position:absolute;left:0;right:0;top:calc(4px + env(safe-area-inset-top))}
+.bar{padding-top:calc(36px + env(safe-area-inset-top))}
+@media(min-width:1100px){.bar{padding-top:calc(10px + env(safe-area-inset-top))}.bar .nixclock{position:static;order:7}}
+body>.nixclock{padding:calc(8px + env(safe-area-inset-top)) 0 4px}
+@media(min-width:700px){body>.nixclock{position:absolute;top:0;left:0;right:0}} /* 上のメニューがないアプリ：明るさの切り替えと同じ段 */
+
+/* 世界線。飾りなので操作の邪魔をせず、読み上げにも出さない */
+:root{--wl:rgba(255,138,61,.24);--wl-bg:rgba(255,138,61,.2)}
+:root[data-tone=light]{--wl:rgba(176,84,24,.26);--wl-bg:rgba(176,84,24,.2);--nixie:#b1500f}
+body{isolation:isolate} /* 線を body の背景より前、中身より後ろに置く */
+.attractor{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.attractor path{fill:none;stroke:var(--wl-bg);stroke-width:.8;vector-effect:non-scaling-stroke}
+/* 文字に線が重ならないよう、メニューの札には地の色を敷く */
+.attractor~* .branch,.attractor~* .newslink{background-color:var(--bg)}
+@media(prefers-reduced-motion:reduce){.tubes i{animation:none!important}}
+@media print{.nixclock,.attractor{display:none}}

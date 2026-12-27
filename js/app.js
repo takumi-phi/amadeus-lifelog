@@ -188,7 +188,10 @@ async function tick() {
   clearTimeout(tickTimer);
   const r = running(await store.getAll('spans'))[0];
   $('clock').classList.toggle('idle', !r);
-  if (screen === 'capture') $('clock').textContent = r ? r.name + ' ' + fmtClock(Math.floor((nowMs() - Date.parse(r.start)) / 1000)) : '計測していません';
+  if (screen === 'capture') {
+    const t = r ? fmtClock(Math.floor((nowMs() - Date.parse(r.start)) / 1000)) : '', box = $('clock').querySelector('.tubes');
+    if (!r) $('clock').textContent = '計測していません'; else if (box && $('clock').firstChild.data === r.name + ' ') Nixie.fill(box, t); else $('clock').replaceChildren(r.name + ' ', Nixie.tubes(t));
+  }
   if (screen === 'menu' && r && !$('menuRunning').hidden) $('menuRunning').lastChild.textContent = fmtClock(Math.floor((nowMs() - Date.parse(r.start)) / 1000));
   if (r) tickTimer = setTimeout(tick, 1000 - (nowMs() - Date.parse(r.start)) % 1000 + 5);   // 計測開始からの秒の変わり目に合わせる
 }

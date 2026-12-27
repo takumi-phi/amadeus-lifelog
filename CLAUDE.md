@@ -11,3 +11,4 @@
 - 見た目は姉妹アプリに揃える（2026-12-24 拓未）：黒地に深紅、上部は AMADEUS・状態・MENU だけ、部品は Amadeus Writing の style.css と同じ。版は index.html の設定画面と CHANGELOG で一致させる。
 - `sw.js` はネット優先。JSファイルを足したら `FILES` に足し、`CACHE` の番号を上げる。キャッシュ優先にしない（古い版が残るため）。
 - 画面の明るさは `js/theme.js`（全アプリで同じファイル）が `<html data-tone>` に入れる。明るい表示の色は `css/style.css` の末尾の `:root[data-tone=light]` に集める。色を直に書かず、`var(--名前,暗い表示の色)` で書く。直すときは全アプリをそろえる。
+- 時計・ニキシー管の数字・世界線は `js/nixie.js` と `css/nixie.css`（全アプリで同じファイル）。直すときは全アプリをそろえる。

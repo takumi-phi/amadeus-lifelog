@@ -139,6 +139,7 @@ h2{font-size:14px;font-weight:600;letter-spacing:.25em;color:var(--muted);margin
 @keyframes pulse{50%{opacity:.25}}
 .memo-add{margin-top:4px}
 .clock{min-height:1.7em;font-variant-numeric:tabular-nums;color:var(--accent-hi);letter-spacing:.05em}
+.clock .tubes{font-size:22px;vertical-align:middle;margin-left:6px}
 .clock.idle{color:var(--muted)}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
 .act{min-height:56px;border-radius:8px;text-align:left;padding:8px 12px;overflow-wrap:anywhere}
