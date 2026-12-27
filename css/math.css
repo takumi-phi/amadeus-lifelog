@@ -1,7 +1,7 @@
 /* 文章の中の数式（js/math.js）。Amadeus の全アプリで同じファイルを使う */
 .tex math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math","Noto Sans Math",math;font-size:1.12em}
-.tex.block{display:block;margin:.5em 0;text-align:center;overflow-x:auto;overflow-y:hidden}.tex.block math{font-size:1.25em}
-.tex.wide{display:block;overflow-x:auto;overflow-y:hidden}
+.tex.block{display:block;margin:.1em 0;padding:.45em 0;text-align:center;overflow-x:auto;overflow-y:hidden}.tex.block math{font-size:1.25em}
+.tex.wide{display:block;padding:.45em 0;overflow-x:auto;overflow-y:hidden}
 .tex.bad{color:var(--warn,#e0a030);text-decoration:underline dotted;overflow-wrap:anywhere}
 .tex-bar{display:flex;justify-content:flex-end;margin:2px 0 6px}
 .tex-bar button{min-height:46px;padding:0 10px;border:0;background:none;color:var(--muted);font-size:13px;letter-spacing:.06em;cursor:pointer}.tex-bar i{font-family:"STIX Two Math","Cambria Math",Georgia,serif;font-size:16px;color:var(--accent-hi,var(--accent))}
