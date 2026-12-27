@@ -1,0 +1,17 @@
+/* 文章の中の数式（js/math.js）。Amadeus の全アプリで同じファイルを使う */
+.tex math{font-family:"STIX Two Math","Latin Modern Math","Cambria Math","Noto Sans Math",math;font-size:1.12em}
+.tex.block{display:block;margin:.5em 0;text-align:center;overflow-x:auto;overflow-y:hidden}.tex.block math{font-size:1.25em}
+.tex.wide{display:block;overflow-x:auto;overflow-y:hidden}
+.tex.bad{color:var(--warn,#e0a030);text-decoration:underline dotted;overflow-wrap:anywhere}
+.tex-bar{display:flex;justify-content:flex-end;margin:2px 0 6px}
+.tex-bar button{min-height:46px;padding:0 10px;border:0;background:none;color:var(--muted);font-size:13px;letter-spacing:.06em;cursor:pointer}.tex-bar i{font-family:"STIX Two Math","Cambria Math",Georgia,serif;font-size:16px;color:var(--accent-hi,var(--accent))}
+.tex-view{margin:6px 0 0;padding:8px 12px;border-left:1px solid var(--accent);background:var(--panel);font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.tex-view p{margin:0;white-space:pre-wrap}.tex-view .tex{cursor:pointer;border-radius:4px}.tex-view .tex:hover{background:var(--soft)}.tex-view .tex:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tex-box{width:min(94vw,520px);max-height:90dvh;margin:auto;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);overflow:auto}
+.tex-box::backdrop{background:rgba(0,0,0,.55)}
+.tex-out{display:grid;place-items:center;min-height:72px;margin-bottom:10px;font-size:20px;overflow-x:auto;overflow-y:hidden}.tex-out.err{font-size:13px;color:var(--warn,#e0a030);overflow-wrap:anywhere}.tex-out .tex.block{margin:0}
+.tex-box textarea{display:block;box-sizing:border-box;width:100%;min-height:64px;font:16px/1.5 ui-monospace,Menlo,monospace}
+.tex-keys{display:flex;gap:6px;margin:10px 0;padding-bottom:6px;overflow-x:auto}.tex-keys button{flex:none;min-width:46px;min-height:46px;padding:0 10px}
+.tex-own{display:flex;align-items:center;gap:8px;min-height:46px;margin:0;font-size:14px;font-weight:400}.tex-own input{flex:none;width:20px;height:20px;min-height:0;margin:0}
+.tex-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tex-act button{min-height:46px;padding:0 16px}.tex-act [data-a=ok]{background:var(--accent);border-color:var(--accent);color:#fff}.tex-act [data-a=ok]:disabled{opacity:.4}.tex-act [data-a=del]{margin-left:auto}
+@media print{.tex-bar,.tex-view{display:none}}
